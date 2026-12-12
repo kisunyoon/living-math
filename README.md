@@ -175,7 +175,7 @@ AI가 모든 움직임에 같은 속도 값을 썼다면 솜털만 느리게 해
 
 **한 번 쓸 짧은 장면**이라면 원하는 첫 결과를 얼마나 빨리 얻는지가 중요합니다. **같은 장면을 오래 전시하거나 움직임을 여러 차례 정밀하게 수정할 계획**이라면, 처음에 규칙을 만드는 데 든 시간을 이후 수정에서 얼마나 절약할 수 있는지가 판단 기준입니다.
 
-### 실제 수정 사례 · 골격의 움직임을 유지하며 원의 크기만 바꾸기
+### 실제 수정 사례 · Radiolaria의 골격은 그대로 두고 원의 크기 변화만 줄이기
 
 [art.js](art.js)의 `poreScale(i, time)`은 바깥쪽 원 390개에 각각 두 진동을 배정합니다. 원의 번호를 $i$, 시간을 초 단위의 $t$라 하면 지름에 곱하는 배율은 다음과 같습니다.
 
@@ -185,7 +185,7 @@ $$
 
 두 사인값이 각각 −1과 1 사이이므로 $0.88 \le f_i(t) \le 1.12$입니다. 이는 허용 범위입니다. 모든 원이 매번 양 끝값에 도달한다는 뜻은 아닙니다. 원마다 각주파수와 위상의 초깃값을 한 번씩 정해 두고, 화면에 투영된 타원의 두 반지름에 같은 배율을 곱합니다. 덕분에 구가 돌면서 원이 납작해 보이는 효과와 원 자체가 커졌다 작아지는 효과를 따로 조절할 수 있습니다.
 
-**직접 바꿔 보기.** `poreScale`의 두 계수 `.085`, `.035`를 각각 `.0425`, `.0175`로 바꾸면 최대 변동 폭이 ±6%가 됩니다. 진동 주기와 가시, 골격은 그대로입니다. 이 변경을 게시한다면 [math.js](math.js)의 10번 해설에 적힌 12%도 고치세요.
+**선택 실습**　아래 Tidal Lace 실습과는 독립적입니다. 별도 사본에서 `poreScale`이 반환하는 식의 `.085`와 `.035`를 각각 `.0425`와 `.0175`로 바꾸세요. 같은 시점에서 기준값 1로부터의 편차가 절반이 되고 배율은 0.94~1.06 안에 머뭅니다. [math.js](math.js)의 `mathNotes[10]`에서도 두 계수와 함께 `0.88 and 1.12`를 `0.94 and 1.06`으로, `0.12`를 `0.06`으로, `±12%`를 `±6%`로 고치세요. `index.html#work-11`을 다시 열어 식과 **Model notes**를 확인합니다.
 
 <a id="lab-ko"></a>
 
@@ -193,11 +193,11 @@ $$
 
 **목표**는 가운데가 빈 고리를 그린 뒤 큰 굴곡 세 개와 잔주름 일곱 개가 반대 방향으로 흐르게 하는 것입니다. 이 실습은 기존 갤러리의 그리기 함수와 뷰어를 재사용합니다. Tidal Lace는 실습용 작품이며 온라인 전시는 여덟 점 그대로입니다.
 
-프롬프트는 제작 과정을 따라 해 볼 수 있도록 새로 쓴 예시입니다. 한꺼번에 입력하기보다 단계마다 결과를 확인하세요. 첫 시안에서 중요한 것은 작은 화면에서도 고리의 빈 공간이 보이는지, 재생했을 때 두 움직임을 눈으로 구분할 수 있는지입니다.
+**완성 기준**　3단계를 마치면 로컬 갤러리에 카드가 아홉 개 보이고 마지막 카드를 열면 청록색 실로 만든 고리가 움직입니다. 4단계는 모양을 다듬는 실험이고 5단계는 MP4 출력, 6단계는 공개를 원하는 경우에만 진행합니다. 프롬프트는 AI와 협업할 때 쓰는 예시입니다. 아래 코드만으로도 실습할 수 있습니다.
 
 #### 1. 수정할 사본과 기준 화면 준비
 
-Git을 사용한다면 다음과 같이 별도 브랜치를 만드세요. 이미 복제했다면 해당 폴더에서 마지막 명령만 실행하면 됩니다.
+컴퓨터에서 실습하세요. Git을 사용한다면 터미널에서 아래 명령을 한 줄씩 실행합니다. 기존 사본을 쓸 때는 저장하지 않은 작업이 없는지 먼저 확인하고 저장소 폴더에서 마지막 명령만 실행하세요.
 
 ```bash
 git clone https://github.com/kisunyoon/living-math.git
@@ -205,7 +205,7 @@ cd living-math
 git switch -c study/tidal-lace
 ```
 
-AI 코딩 도구에서 저장소를 열거나 아래 파일을 첨부하세요. 첫 요청에서는 코드를 고치지 말고 연결 관계를 확인합니다.
+Git이 없으면 GitHub에서 **Code → Download ZIP**을 선택해 압축을 풉니다. 어느 방법이든 `index.html`과 `art.js`가 함께 있는 폴더에서 시작하세요. `index.html`을 브라우저로 열어 기존 카드 여덟 개와 첫 작품이 정상적으로 보이는지 확인합니다. AI 코딩 도구를 쓴다면 저장소를 열거나 아래 소스 파일 다섯 개를 첨부하세요.
 
 | 파일 | 확인할 내용 |
 |---|---|
@@ -226,48 +226,53 @@ AI 코딩 도구에서 저장소를 열거나 아래 파일을 첨부하세요. 
 > **프롬프트 B · 첫 시안**<br>
 > Tidal Lace라는 정사각형 작품을 설계해 줘. 남색 바탕 위에 청록색 실 36개로 중앙에 속이 빈 고리를 그려. 카메라는 고정하고 큰 굴곡 세 개가 작은 주름 일곱 개와 반대 방향으로 흐르게 해 줘. 800 단위 화면에서 중심은 (0, 0)이야. art.js의 line, S, C, T, t를 재사용해. 새 라이브러리나 타이머는 추가하지 마. 우선 그리기 함수 하나와 각 계수의 의미만 보여 줘.
 
-AI가 제안한 함수와 아래 예제 중 하나를 골라 `art.js` 맨 아래에 추가하세요. 두 함수를 동시에 넣지 마세요. 아래 예제로 진행한다면 우선 `count`를 36으로 바꾸고, 3단계에서 갤러리에 연결한 뒤 180으로 늘려 두 버전을 비교합니다.
+같은 결과를 재현하려면 아래 함수 전체를 `art.js` 맨 끝에 한 번만 추가하세요. AI의 시안과 비교할 때는 함수 이름을 `tidalLace`로 맞추고, 다른 수식을 선택했다면 3단계 해설도 그에 맞게 바꿔야 합니다. 첫 시안은 36가닥입니다. 등록 전에는 새 카드가 보이지 않습니다.
 
 <a id="draw-code"></a>
 
 ```js
 function tidalLace() {
-  const count = 180
+  const count = 36
   const phase = T * t / 8
   for (let i = 0; i < count; i++) {
     const a = T * i / count
+    const b = 0.55 * S(a)
     const ink = i % 12 === 0 ? '#c1fff686' : '#37ebd82b'
     line(ink, 1, 144, s => {
       const u = T * s
-      const r = 212 + 46 * S(3*u + a - phase)
-                    + 15 * C(7*u - 2*a + 2*phase)
+      const r = 212 + 46 * S(3*u + b - phase)
+                    + 15 * C(7*u - 2*b + 2*phase)
       return [r * C(u), r * S(u) + 28 * S(a + phase)]
     })
   }
 }
 ```
 
-큰 굴곡의 진폭은 46이고 잔주름의 진폭은 15입니다. 따라서 반지름은 151~273이고, 세로 변위 28을 더해도 중심에서 위아래로 301을 넘지 않습니다. 화면 중심에서 가장자리까지의 거리는 400입니다. 시간 위상의 부호가 서로 달라 두 무늬가 반대 방향으로 흐릅니다.
+`T`는 2π, `t`는 초 단위의 시간이며 `S`와 `C`는 사인과 코사인입니다. `line`은 실 한 가닥을 144개 선분으로 그립니다. `b`를 ±0.55라디안으로 제한해 실을 많이 겹쳐도 큰 굴곡이 보이게 했습니다.
+
+실 한 가닥에서 큰 굴곡의 위상 `3u + b − phase`가 일정한 지점을 따라가면 각도 `u`가 증가합니다. 잔주름의 위상 `7u − 2b + 2phase`가 일정한 지점에서는 `u`가 감소합니다. 화면의 아래쪽이 양의 y방향이므로 각각 시계 방향과 반시계 방향입니다. 두 파동이 겹쳐서 고리의 윤곽에 항상 봉우리 열 개가 보이는 것은 아닙니다.
+
+반지름은 212에서 최대 46 + 15만큼 변하므로 151~273 범위에 있습니다. 실마다 위아래로 최대 28단위 이동해도 중심에서 301단위를 넘지 않아 화면 가장자리까지 여유가 있습니다.
 
 #### 3. 갤러리에 연결하고 목록 이미지 만들기
 
-이 버전의 마지막 내부 번호는 14입니다. 다음 작업에서는 먼저 15가 비어 있는지 확인하세요. 팔레트와 함수 배열, 수식 해설, 작품 카드의 번호를 모두 15로 맞춥니다.
+이 버전의 마지막 내부 번호는 14입니다. 예제의 **15는 내부 번호, 16은 주소에 들어가는 숫자, 9는 화면 순서**입니다. 배열 중간에 비어 있는 자리가 있어 서로 다릅니다. 15가 이미 쓰이고 있다면 [실습 기준 버전](https://github.com/kisunyoon/living-math/tree/3dfcf0c2cb1c501071e651331f8cc5d6222d21d7)에서 시작하세요.
 
-1. `art.js`의 `render()`에서 마지막 팔레트 문자열 `'0a254b 02071a 72bfff'` 뒤에 `, '123448 020914 68ffea'`를 추가합니다. 같은 함수 안의 그리기 함수 배열에서 `neurons` 뒤에 `, tidalLace`를 추가합니다. 기존 `null` 자리는 유지합니다.
-2. `math.js`의 `mathNotes`에서 14번 항목 뒤에 쉼표를 찍고 다음 항목을 넣습니다.
+**3.1**　`art.js`의 `render()`에서 마지막 팔레트 문자열 `'0a254b 02071a 72bfff'` 뒤에 `, '123448 020914 68ffea'`를 추가합니다. 같은 함수 안의 그리기 함수 배열에서 `neurons` 뒤에 `, tidalLace`를 추가합니다. 기존 `null` 자리는 유지합니다.
+**3.2**　`math.js`의 `mathNotes`에서 14번 항목 뒤에 쉼표를 찍고 다음 항목을 넣습니다.
 
 <a id="note-code"></a>
 
 ```js
 15: [
   'Counter-rotating waves',
-  'r = 212 + 46 sin(3u + a − p)\n    + 15 cos(7u − 2a + 2p)',
-  'The angle u runs along one thread. The offset a varies by thread. As p = 2πt/8 advances, three broad folds and seven fine ripples travel in opposite directions.',
+  'r = 212 + 46 sin(3u + b − p)\n    + 15 cos(7u − 2b + 2p)',
+  'The angle u runs along one thread. For thread i of N, a = 2πi/N and b = 0.55 sin(a). As p = 2πt/8 advances, three broad folds and seven fine ripples travel in opposite directions.',
   'The radius stays between 151 and 273 drawing units. Each loop also shifts vertically by 28 sin(a + p). The threads repeat after eight seconds. The background stars follow a different clock.'
 ]
 ```
 
-3. `index.html`의 닫는 `</main>` 바로 앞에 아래 카드를 추가합니다. 기존 뷰어가 카드 안의 `h2`, `p`, `div`를 읽습니다.
+**3.3**　`index.html`의 닫는 `</main>` 바로 앞에 아래 카드를 추가합니다. 기존 뷰어가 카드 안의 `h2`, `p`, `div`를 읽습니다.
 
 <a id="card-code"></a>
 
@@ -283,7 +288,11 @@ function tidalLace() {
 </article>
 ```
 
-4. `index.html`을 브라우저에서 열고 주소 끝에 `#work-16`을 붙여 새로 고칩니다. 미리보기를 만들기 전에는 목록에서 새 이미지가 비어 있어도 됩니다. 움직임과 **Model notes**를 확인한 뒤 `count`를 180으로 높이고 다시 확인합니다. 원하는 밀도를 정했으면 브라우저 개발자 도구 콘솔에서 아래 코드를 실행합니다. 내려받은 `15.jpg`를 `index.html` 옆에 저장하고 새로 고칩니다. 작품을 처음 열었을 때와 같은 1초 지점의 그림을 저장합니다.
+**3.4**　파일 세 개를 저장하고 로컬 `index.html`을 엽니다. 주소에 기존 `#work-…`가 있다면 지우고 끝에 `#work-16`을 붙여 Enter를 누른 뒤 **페이지를 새로 고치세요.** 이 뷰어는 처음 불러올 때 주소를 읽습니다. 새 카드의 이미지는 아직 비어 있습니다.
+
+제목이 **Tidal Lace**인지 확인하고 **Model notes**를 펼쳐 보세요. 동작 줄이기가 켜져 있으면 그림을 눌러 재생하세요. 36가닥을 확인한 뒤 `tidalLace()` 안의 `const count = 36`을 `const count = 180`으로 바꾸고 저장한 다음 새로 고칩니다. 고리 중심은 비어 있고 선은 한층 밝고 촘촘해집니다.
+
+**3.5**　로컬 갤러리 탭에서 개발자 도구의 **Console**을 열고 아래 중괄호까지 포함해 실행하세요. 작품의 1초 장면을 800×800 이미지로 내려받습니다. 다운로드한 파일을 `index.html` 옆에 정확히 `15.jpg`로 저장하세요. 갤러리를 새로 고친 뒤 작품을 닫아 마지막 카드에 이미지가 보이는지 확인합니다.
 
 <a id="cover-code"></a>
 
@@ -304,16 +313,18 @@ function tidalLace() {
 
 #### 4. 같은 장면끼리 비교하며 다듬기
 
+수정하기 전에 3.5의 `render()` 마지막 인수를 1, 3, 5로 바꿔 가며 세 장을 저장합니다. `link.download` 값도 각각 `'before-1.jpg'`, `'before-3.jpg'`, `'before-5.jpg'`로 바꾸세요. 그다음 아래 수정을 요청하거나 직접 적용합니다.
+
 > **프롬프트 D · 한 번에 한 변수**<br>
 > 1초, 3초, 5초 지점에서 원본과 수정본을 비교해 줘. 가는 주름의 진폭만 15에서 10으로 줄여. 실의 수와 색, 큰 굴곡, 재생 속도는 고정해. 수식과 Model notes의 반지름 범위도 실제 계수에 맞춰 줘. 확인하지 못한 사항은 별도로 적어 줘.
 
-3단계의 미리보기 코드에서 `render()`의 마지막 인수를 1, 3, 5로 바꿔 가며 이미지를 저장하세요. 파일 이름에 버전과 시간을 넣으면 같은 시점의 두 화면을 나란히 비교할 수 있습니다.
+`art.js`의 `tidalLace()`에서 `15 * C(7*u`만 `10 * C(7*u`로 바꾸세요. `math.js`의 15번 항목에서 `15 cos`를 `10 cos`로, `151 and 273`을 `156 and 268`로 바꿉니다. **작품 번호 15는 유지하세요.**
 
-진폭을 10으로 바꿨다면 반지름의 범위는 156~268입니다. 1초 장면의 고리 모양을 확인하고, 수정안을 채택한다면 3단계의 코드로 `15.jpg`도 다시 만드세요.
+저장하고 새로 고친 뒤 `after-1.jpg`, `after-3.jpg`, `after-5.jpg`도 만들어 같은 시점끼리 비교합니다. 잔주름이 얕아지고 큰 굴곡의 회전 속도는 같습니다. 채택한 버전으로 3.5의 원래 코드를 실행하고 기존 `15.jpg`를 교체하세요. 브라우저가 파일명을 `15 (1).jpg`로 바꾸면 이름을 바로잡으세요.
 
 | 보이는 문제 | 먼저 시험할 수정 |
 |---|---|
-| 모든 선이 한 덩어리처럼 움직임 | 각 선의 위상 `a`가 수식에서 빠졌는지 확인 |
+| 실이 모두 포개져 한 줄처럼 보임 | 실마다 달라지는 `a`, `b`와 세로 이동 항 확인 |
 | 화면에 눈이 내리듯 점이 튐 | 매 프레임 새 난수를 뽑는 대신 입자별 초기값을 고정 |
 | 중심이 하얗게 뭉개짐 | `lighter` 합성에서 겹치는 선의 알파값을 먼저 낮춤 |
 | 휴대폰에서 움직임이 끊김 | 선 수 180 → 120과 구간 수 144 → 96을 따로 시험하고 프레임 시간을 비교 |
@@ -321,7 +332,9 @@ function tidalLace() {
 
 작은 화면과 데스크톱에서 첫 작품, 새 작품, 마지막 작품에서 처음으로 넘어가는 동작을 검사하세요. 일시 정지, 다시 재생, 화면 회전, 모션 줄이기도 시험합니다. 현재 뷰어는 캔버스 한 변을 최대 1,350픽셀로 제한하고, 직전 그리기에서 31ms가 지나기 전에는 다음 그리기를 건너뜁니다. 모든 기기에서 30fps를 보장하지는 않습니다.
 
-#### 다른 작품에 응용할 때
+#### 별도 응용 과제 · 은빛 씨앗 구 (선택 사항)
+
+Tidal Lace 영상을 출력하려면 이 과제를 건너뛰고 5단계로 가세요.
 
 모양을 나타내는 말과 움직임을 나타내는 말을 나눠 적어 보세요. “더 몽환적으로”라는 주문을 아래처럼 바꾸면 결과를 보고 어떤 부분을 다시 요청할지 판단하기 쉽습니다.
 
@@ -332,26 +345,31 @@ function tidalLace() {
 
 #### 5. 선택 사항 · 정해진 프레임 수로 MP4 만들기
 
-갤러리 자체에는 영상 변환 기능이 없습니다. 아래 예제는 **기존 작품에도 바로 사용**할 수 있습니다. Python 3, Playwright의 Chromium, `libx264`를 지원하는 FFmpeg가 필요합니다. 아래 내용을 저장소 루트에 `export_video.py`로 저장하세요. 기본값 10은 Radiolaria이고 실습을 마쳤다면 15로 바꿀 수 있습니다. 번호 10은 `work-11.mp4`, 번호 15는 `work-16.mp4`로 저장됩니다. 같은 이름의 파일이 있으면 덮어쓰지 않고 멈춥니다.
+3단계를 완료한 폴더에서 실행합니다. 아래 코드를 `index.html` 옆에 `export_video.py`로 저장하세요. 기본값 `art_id = 15`는 Tidal Lace를 `work-16.mp4`로 저장합니다. 기존 갤러리에서 바로 시험하려면 첫 설정 줄의 15를 10으로 바꾸세요. Radiolaria가 `work-11.mp4`로 저장됩니다. 같은 이름의 파일이 있으면 덮어쓰지 않고 멈춥니다.
+
+Python 3와 `libx264`를 지원하는 FFmpeg를 준비하세요. [FFmpeg](https://ffmpeg.org/download.html)는 별도로 설치하고 터미널에서 `ffmpeg` 명령을 실행할 수 있게 해야 합니다. 아래 `ffmpeg -version`은 설치 확인용입니다.
 
 <a id="export-code"></a>
 
 ```python
 from pathlib import Path
+import os
 import base64
 import subprocess
 from playwright.sync_api import sync_playwright
 
-art_id, fps, seconds, size = 10, 30, 8, 1080
+art_id, fps, seconds, size = 15, 30, 8, 1080
 root = Path(__file__).resolve().parent
 out = root / f"work-{art_id + 1}.mp4"
 if out.exists():
     raise FileExistsError(out)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
     page = browser.new_page(reduced_motion="reduce")
     page.goto((root / "index.html").as_uri())
+    if not page.locator(f'.thumb[data-index="{art_id}"]').count():
+        raise ValueError(f"No card for ID {art_id}. Check index.html.")
     page.evaluate("""size => {
       window.frameCanvas = document.createElement('canvas')
       frameCanvas.width = frameCanvas.height = size
@@ -375,6 +393,8 @@ with sync_playwright() as pw:
     browser.close()
 ```
 
+저장소 루트에서 다음 명령을 실행하세요. 환경에 따라 `python`을 `python3` 또는 `py`로 바꿔도 됩니다.
+
 ```bash
 python -m pip install playwright
 python -m playwright install chromium
@@ -382,11 +402,13 @@ ffmpeg -version
 python export_video.py
 ```
 
+**실행이 막히면**　`No card for ID 15`는 3단계의 카드가 없거나 다른 폴더에서 작업했다는 뜻입니다. `FileExistsError`가 나오면 이전 출력 파일의 이름을 바꾸고 다시 실행하세요. Chromium 다운로드가 차단된 환경에서는 이미 설치한 호환 Chromium의 실행 파일 경로를 환경 변수 `CHROMIUM_PATH`에 지정해 볼 수 있습니다. 예를 들어 macOS·Linux에서는 `CHROMIUM_PATH="/실제/실행파일/경로" python export_video.py`로 실행합니다. 브라우저 버전에 따라 호환성이 달라질 수 있습니다.
+
 시각을 $t=n/30$으로 지정해 0번부터 239번까지 그립니다. 렌더링에 8초보다 오래 걸려도 결과는 8초입니다. 메뉴와 로고를 제외한 정사각형 작품만 담깁니다. **8초 분량과 끊김 없는 8초 반복은 다릅니다.** Tidal Lace의 실은 8초 뒤 원위치로 돌아오지만 공통 배경의 별은 다른 주기로 움직입니다. 완전한 반복이 필요하면 이 작품에 한해 별을 고정하거나 별의 위상도 8초에 맞추고, 0초와 8초의 그림과 그 전후 움직임을 비교하세요.
 
 #### 6. 검토 후 게시하기
 
-이 저장소는 `main`에 소스를 보관하고 `gh-pages` 루트에서 공개합니다. 두 브랜치가 자동으로 동기화된다고 가정하지 마세요. 본인 저장소의 **Settings → Pages**에서 게시 위치를 확인하고, 검토한 커밋을 해당 브랜치에 반영하세요. 공개 주소에서 이미지, 수식, 작품별 링크를 다시 확인합니다. 개인 실습이라면 본인의 포크에서 진행하고, 예제 스크립트와 MP4는 배포할 파일에서 제외해도 됩니다.
+여기까지는 본인 컴퓨터에만 적용됩니다. 본인 포크에서 공개하려면 처음부터 포크 주소로 복제하거나, 작업한 `art.js`, `math.js`, `index.html`, `15.jpg`를 본인 포크 사본에 옮기세요. `git status`로 네 파일을 확인하고 커밋한 뒤 본인 포크로 푸시합니다. **Settings → Pages**에서 선택한 배포 브랜치와 폴더에 네 파일이 모두 있어야 합니다. 이 전시는 `gh-pages` 루트를 사용하며 `main`과 자동으로 동기화되지 않습니다. 공개 주소 끝에 `#work-16`을 붙여 직접 열고 미리보기와 수식을 확인하세요. MP4와 출력 스크립트는 전시에 필요하지 않습니다.
 
 **디자인 출처**　AJ의 [Multiverse by HTML5 UP](https://html5up.net/multiverse)을 바탕으로 격자, 감상 화면, 로고, 수학 해설과 탐색 방식을 바꿨습니다. 템플릿을 재사용할 때는 출처와 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) [라이선스 문서](LICENSE.txt)를 유지하세요.
 
@@ -561,7 +583,7 @@ For a practical comparison, keep the target duration and visual quality the same
 
 For **a short, one-off shot**, the deciding factor may be how quickly you get a usable take. For **a long-running installation or a scene you expect to revise precisely and often**, weigh the time spent building the controls against the time they save on later revisions.
 
-### A real edit · Change only the rings
+### A real edit · Reduce the pulse of the rings in Radiolaria
 
 In [art.js](art.js), `poreScale(i, time)` assigns two oscillations to each of the 390 outer rings. For ring $i$ at time $t$ in seconds, the diameter multiplier is
 
@@ -571,13 +593,13 @@ $$
 
 Each sine term before scaling lies between −1 and 1, so $0.88 \le f_i(t) \le 1.12$. These bounds hold even if a ring never reaches either extreme. The program samples angular frequencies and initial phases once per ring, then multiplies both radii of its projected ellipse by the same factor. This separates the pulse from the apparent flattening caused by rotation.
 
-**Try a small edit.** In `poreScale`, replace `.085` and `.035` with `.0425` and `.0175`. That reduces the maximum deviation to ±6% without changing the frequencies, spines, or lattice. If you publish this version, update the percentage in entry 10 of [math.js](math.js).
+**Optional exercise.** Use a separate copy from the Tidal Lace tutorial. In the return expression of `poreScale`, change `.085` and `.035` to `.0425` and `.0175`. This halves the deviation from 1 at every instant and bounds the multiplier between 0.94 and 1.06. Update both coefficients in `mathNotes[10]` in [math.js](math.js) as well. Replace `0.88 and 1.12` with `0.94 and 1.06`, `0.12` with `0.06`, and `±12%` with `±6%`. Reload `index.html#work-11` and check the equation and **Model notes**.
 
 <a id="lab-en"></a>
 
 ### Hands-on tutorial · Build a ninth work, Tidal Lace
 
-Three broad folds travel around a ring of turquoise threads. Seven finer ripples run the other way. This exercise is separate from the eight works on the live site. The example reuses the existing renderer and viewer. The prompts were written for this tutorial. Run them one at a time and inspect the result before proceeding. In the first pass, look for an open center at thumbnail size and two distinct directions of motion in playback.
+Build a hollow ring of turquoise threads with three broad folds and seven finer ripples traveling in opposite directions. After step 3 your local grid should have nine cards. Open the last card to see the animation. The live gallery still has eight works. Step 4 explores a variation. Steps 5 and 6 cover optional video export and publishing. The prompts are examples for working with an AI assistant. You can also follow the code alone.
 
 #### 1. Make a working copy and establish a baseline
 
@@ -587,7 +609,7 @@ cd living-math
 git switch -c study/tidal-lace
 ```
 
-If you already have a clone, run just the last command from its root. Open the repository in your coding assistant or attach the five source files below. Ask for a reading of the code before requesting edits.
+Use a computer for the tutorial. If you already have a clean clone, run just the last command from its root. Without Git, use **Code → Download ZIP** on GitHub and extract the archive. Start in the folder containing both `index.html` and `art.js`. Open `index.html` in a browser and check that all eight cards and the first animation load. If using a coding assistant, open the repository or attach the five source files below.
 
 | File | What to look for |
 |---|---|
@@ -608,44 +630,49 @@ Check the answer against the first card. It uses `data-index="2"`, calls `puff()
 > **Prompt B · Sketch a first pass**<br>
 > Design a square piece called Tidal Lace. Draw a hollow ring of 36 turquoise threads on navy. Lock the camera. Send three broad folds in one direction and seven fine ripples in the other. Use an 800-unit square centered at (0, 0). Reuse line, S, C, T, and t from art.js. Add no library or timer. Show just the drawing function and explain each coefficient.
 
-Append one drawing function to `art.js`. Choose the assistant’s version or the example below. For the example, set `count` to 36 at first, then compare it with 180 after you connect it in step 3.
+To reproduce this example, append the entire function below once at the end of `art.js`. If you try a different AI draft instead, keep the name `tidalLace` and adjust the notes in step 3 to match its equations. Start with 36 threads. The card will appear after registration in step 3.
 
 ```js
 function tidalLace() {
-  const count = 180
+  const count = 36
   const phase = T * t / 8
   for (let i = 0; i < count; i++) {
     const a = T * i / count
+    const b = 0.55 * S(a)
     const ink = i % 12 === 0 ? '#c1fff686' : '#37ebd82b'
     line(ink, 1, 144, s => {
       const u = T * s
-      const r = 212 + 46 * S(3*u + a - phase)
-                    + 15 * C(7*u - 2*a + 2*phase)
+      const r = 212 + 46 * S(3*u + b - phase)
+                    + 15 * C(7*u - 2*b + 2*phase)
       return [r * C(u), r * S(u) + 28 * S(a + phase)]
     })
   }
 }
 ```
 
-The amplitudes 46 and 15 keep the radius between 151 and 273. With up to 28 units of vertical displacement, the drawing stays within 301 units of the center along either axis. The canvas extends 400 units each way. Opposite signs on the time terms send the waves in opposite directions.
+`T` is 2π, `t` is time in seconds, and `S` and `C` are sine and cosine. `line` draws each thread with 144 segments. Limiting `b` to ±0.55 radians keeps the broad folds visible when many threads overlap.
+
+On a single thread, following a point of constant phase in `3u + b − phase` takes you toward increasing `u`. Following constant phase in `7u − 2b + 2phase` takes you toward decreasing `u`. With positive y pointing down, these directions are clockwise and counterclockwise, respectively. The two waves overlap, so you won’t necessarily see ten separate peaks on the outline.
+
+The radius differs from 212 by at most 46 + 15, giving bounds of 151 and 273. Even with a vertical shift of up to 28 units, each thread stays within 301 units of the center. The canvas extends 400 units in each direction.
 
 #### 3. Register the work and make its thumbnail
 
-The highest internal ID in this edition is 14. Check that 15 is still free before using it. Keep these four references together.
+The highest ID here is 14. The new work has **internal ID 15, URL number 16, and grid position 9**. The gaps in the arrays explain why these numbers differ. If 15 is taken, start from the [version used for this exercise](https://github.com/kisunyoon/living-math/tree/3dfcf0c2cb1c501071e651331f8cc5d6222d21d7).
 
-1. In `render()` in `art.js`, append `, '123448 020914 68ffea'` after the final palette string `'0a254b 02071a 72bfff'`. Append `, tidalLace` after `neurons` in the drawing function array. Keep all existing `null` slots.
-2. In `math.js`, add a comma after entry 14 in `mathNotes`, then insert this entry for ID 15.
+**3.1**　In `render()` in `art.js`, append `, '123448 020914 68ffea'` after the final palette string `'0a254b 02071a 72bfff'`. Append `, tidalLace` after `neurons` in the drawing function array. Keep all existing `null` slots.
+**3.2**　In `math.js`, add a comma after entry 14 in `mathNotes`, then insert this entry for ID 15.
 
 ```js
 15: [
   'Counter-rotating waves',
-  'r = 212 + 46 sin(3u + a − p)\n    + 15 cos(7u − 2a + 2p)',
-  'The angle u runs along one thread. The offset a varies by thread. As p = 2πt/8 advances, three broad folds and seven fine ripples travel in opposite directions.',
+  'r = 212 + 46 sin(3u + b − p)\n    + 15 cos(7u − 2b + 2p)',
+  'The angle u runs along one thread. For thread i of N, a = 2πi/N and b = 0.55 sin(a). As p = 2πt/8 advances, three broad folds and seven fine ripples travel in opposite directions.',
   'The radius stays between 151 and 273 drawing units. Each loop also shifts vertically by 28 sin(a + p). The threads repeat after eight seconds. The background stars follow a different clock.'
 ]
 ```
 
-3. In `index.html`, insert this card immediately before `</main>`. The viewer reads the card’s `h2`, `p`, and `div`.
+**3.3**　In `index.html`, insert this card immediately before `</main>`. The viewer reads the card’s `h2`, `p`, and `div`.
 
 ```html
 <article class="thumb" data-kind="Mathematics" data-index="15">
@@ -659,7 +686,11 @@ The highest internal ID in this edition is 14. Check that 15 is still free befor
 </article>
 ```
 
-4. Open `index.html` in a browser, append `#work-16` to the address, and reload. The thumbnail will be missing until you create it. Check motion and **Model notes** with 36 threads, then reload with 180. Choose a density before running this snippet in the browser’s developer console. Save the downloaded `15.jpg` beside `index.html` and refresh. The preview uses the same one-second mark as the viewer’s opening frame.
+**3.4**　Save the three files and open your local `index.html`. Remove any existing `#work-…` fragment, append `#work-16`, press Enter, then **reload the page**. The viewer reads the address on initial load. The new thumbnail will be missing for now.
+
+Check the title **Tidal Lace** and expand **Model notes**. If reduced motion is enabled, tap the artwork to play. After viewing 36 threads, change `const count = 36` to `const count = 180` in `tidalLace()`. Save and reload. The ring should look brighter and denser, with its center still open.
+
+**3.5**　Open the developer tools **Console** in the local gallery tab. Run the entire snippet including the outer braces. It downloads an 800 × 800 image of the frame at one second. Save it beside `index.html` with the exact name `15.jpg`. Reload and close the viewer to check the last card.
 
 ```js
 {
@@ -678,16 +709,18 @@ The highest internal ID in this edition is 14. Check that 15 is still free befor
 
 #### 4. Compare revisions at matching times
 
+Before editing, run the snippet from 3.5 with the final argument of `render()` set to 1, 3, then 5. Set `link.download` to `'before-1.jpg'`, `'before-3.jpg'`, and `'before-5.jpg'` respectively. Now ask for the edit below or make it yourself.
+
 > **Prompt D · Change one variable**<br>
 > Compare the original and revised versions at 1, 3, and 5 seconds. Reduce only the fine ripple amplitude from 15 to 10. Keep thread count, color, broad folds, and playback speed fixed. Update the formula and the bounds in Model notes to match. List anything you could not verify.
 
-In the thumbnail snippet from step 3, set the last argument of `render()` to 1, 3, and 5 in turn. Save each image with the version and time in its filename, then compare the two versions side by side at each time.
+In `tidalLace()` in `art.js`, replace only `15 * C(7*u` with `10 * C(7*u`. In entry 15 of `math.js`, change `15 cos` to `10 cos` and `151 and 273` to `156 and 268`. **Keep the work ID at 15.**
 
-With the amplitude set to 10, the radius stays between 156 and 268. Inspect the frame at one second. If you keep this version, regenerate `15.jpg` using the snippet in step 3.
+Save and reload. Capture `after-1.jpg`, `after-3.jpg`, and `after-5.jpg` and compare matching times. The fine ripples should be shallower while the broad folds rotate at the same speed. Run the original snippet from 3.5 for your chosen version and replace `15.jpg`. Rename the download if the browser appended a suffix such as `(1)`.
 
 | Symptom | First test |
 |---|---|
-| The strands move in lockstep | Check that the per-thread phase `a` appears in the formula. |
+| The threads collapse into a single line | Check the per-thread values of `a` and `b` and the vertical shift. |
 | The points flicker like static | Keep each particle’s initial values stable across frames. |
 | The center turns white | Lower the opacity of overlapping strokes under `lighter` compositing. |
 | Motion stutters on a phone | Test 180 versus 120 threads, then 144 versus 96 segments separately. Compare frame times. |
@@ -695,7 +728,9 @@ With the amplitude set to 10, the radius stays between 156 and 268. Inspect the 
 
 On desktop and a small screen, check the first work, the new work, and navigation from the last work back to the first. Test pause, resume, rotation, and reduced motion. The viewer caps the canvas at 1,350 pixels per side and skips draws less than 31 ms apart. Actual frame rate depends on the device and scene.
 
-#### Adapt the method to a different work
+#### Separate exercise · A silver seed sphere (optional)
+
+To export Tidal Lace, skip this exercise and go to step 5.
 
 Describe the shape and the motion separately. Turning “make it dreamier” into a set of visible constraints gives you a way to judge the first pass.
 
@@ -706,24 +741,29 @@ Let $s$ run from 0 at the root to 1 at the tip. A displacement of $d_i(s,t)=6s^2
 
 #### 5. Optional · Export a fixed number of frames to MP4
 
-The gallery has no built-in video encoder. Save this Python script as `export_video.py` in the repository root. It works with the original gallery. ID 10 selects Radiolaria. Switch to ID 15 after completing the exercise. You need Python 3, Playwright’s Chromium, and FFmpeg with `libx264` available on your path. ID 10 produces `work-11.mp4` and ID 15 produces `work-16.mp4`. The script refuses to overwrite an existing file.
+Save the script as `export_video.py` beside `index.html` in the folder where you completed step 3. The default ID 15 exports Tidal Lace to `work-16.mp4`. To test the original gallery instead, change 15 to 10 in the first settings line. This exports Radiolaria to `work-11.mp4`. The script stops if the output file already exists.
+
+You need Python 3 and [FFmpeg](https://ffmpeg.org/download.html) with `libx264`. Install FFmpeg separately and make sure your terminal can run `ffmpeg`. The command `ffmpeg -version` below only checks the installation.
 
 ```python
 from pathlib import Path
+import os
 import base64
 import subprocess
 from playwright.sync_api import sync_playwright
 
-art_id, fps, seconds, size = 10, 30, 8, 1080
+art_id, fps, seconds, size = 15, 30, 8, 1080
 root = Path(__file__).resolve().parent
 out = root / f"work-{art_id + 1}.mp4"
 if out.exists():
     raise FileExistsError(out)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
     page = browser.new_page(reduced_motion="reduce")
     page.goto((root / "index.html").as_uri())
+    if not page.locator(f'.thumb[data-index="{art_id}"]').count():
+        raise ValueError(f"No card for ID {art_id}. Check index.html.")
     page.evaluate("""size => {
       window.frameCanvas = document.createElement('canvas')
       frameCanvas.width = frameCanvas.height = size
@@ -747,6 +787,8 @@ with sync_playwright() as pw:
     browser.close()
 ```
 
+Run these commands from the repository root. Substitute `python3` or `py` for `python` if your system uses that command.
+
 ```bash
 python -m pip install playwright
 python -m playwright install chromium
@@ -754,10 +796,12 @@ ffmpeg -version
 python export_video.py
 ```
 
+**Troubleshooting.** For `No card for ID 15`, check the card from step 3 and the folder containing the script. For `FileExistsError`, rename the previous output before retrying. If the browser download is blocked, you can try an installed Chromium build by setting `CHROMIUM_PATH` to its executable. On macOS or Linux, for example, use `CHROMIUM_PATH="/actual/path/to/chromium" python export_video.py`. Compatibility varies by browser version.
+
 The script samples $t=n/30$ for frames 0 through 239. Rendering can take longer than eight seconds, but the silent square clip lasts eight seconds and excludes the menus and logo. **A clip of a given duration need not loop seamlessly.** The threads in Tidal Lace return to their starting positions after eight seconds. The shared background stars have different periods. For a seamless loop, freeze the stars for this piece or give them an eight-second cycle. Check positions and motion on both sides of the cut.
 
 #### 6. Review and publish
 
-This repository keeps the source on `main` and publishes from the root of `gh-pages`. Do not assume a push to one updates the other. Check **Settings → Pages** in your repository, then publish the reviewed commit to the configured branch. Verify the public images, equations, and deep links. Use your own fork for experiments. The export script and video can stay local.
+Your edits are local so far. To publish on your fork, clone its URL from the start or copy `art.js`, `math.js`, `index.html`, and `15.jpg` into a clone of your fork. Check the four files with `git status`, commit them, and push to your fork. Include all four in the branch and folder selected under **Settings → Pages**. This exhibition uses the root of `gh-pages`, which does not automatically track `main`. Open the published URL with `#work-16` appended and verify the thumbnail and equations. The gallery does not need the MP4 or export script.
 
 **Design credit.** The gallery adapts [Multiverse by HTML5 UP](https://html5up.net/multiverse) by AJ. Changes include the grid, viewer, animated logo, mathematical notes, and navigation. Retain the template credit and [license file](LICENSE.txt) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

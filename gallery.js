@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),items=[...document.querySelectorAll('.thumb')],viewer=$('#viewer'),cv=$('canvas'),ctx=cv.getContext('2d'),info=$('#info')
+const $=s=>document.querySelector(s),items=[...document.querySelectorAll('.thumb')],viewer=$('#viewer'),cv=$('canvas'),ctx=cv.getContext('2d')
 let list=items.slice(),current=0,playing=true,auto=false,elapsed=0,clock=1,last=0,raf,origin
 function resize(){
  if(!viewer.open)return
@@ -42,8 +42,7 @@ function solo(){viewer.classList.toggle('solo');resize()}
 function close(){if(viewer.classList.contains('solo'))solo();else viewer.close()}
 viewer.oncancel=e=>{e.preventDefault();close()}
 viewer.onclose=()=>{cancelAnimationFrame(raf);auto=false;viewer.classList.remove('solo');history.replaceState(null,'',location.pathname+location.search)}
-$('#viewer .close').onclick=close;$('#info .close').onclick=()=>info.close()
-$('#about').onclick=()=>info.showModal()
+$('#viewer .close').onclick=close
 $('#tour').onclick=()=>{auto=true;openWork(list[0])}
 $('#expand').onclick=solo;$('#auto').onclick=()=>{auto=!auto;if(auto){playing=true;elapsed=0}update()}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)

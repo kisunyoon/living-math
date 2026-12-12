@@ -8,7 +8,7 @@ Dandelion | Spherical Harmonics | Radiolaria
 
 <a id="ko"></a>
 
-## 한국어 · 코드로 그리는 움직임
+## 코드로 만든 동영상
 
 **[Living Mathematics](https://kisunyoon.github.io/living-math/)에 전시된 모든 작품의 애니메이션은 100% 코드로만 생성됩니다.** 각 프레임을 그릴 때 외부 이미지 파일이나 동영상 파일을 전혀 사용하지 않습니다. 저장소의 JPG 파일은 작품 목록에 표시하는 미리보기용 정지 이미지입니다.
 
@@ -421,7 +421,7 @@ python export_video.py
 
 <a id="en"></a>
 
-## English · Drawing motion with code
+## Videos Made with Code
 
 **Every animation in [Living Mathematics](https://kisunyoon.github.io/living-math/) is generated 100% from code.** The browser draws every frame without using any external image or video files. The JPG files in this repository serve only as thumbnails in the gallery grid.
 

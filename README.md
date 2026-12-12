@@ -66,7 +66,7 @@ flowchart TD
 - **목록에서는 여덟 작품을 동시에 그리는 부담을 줄였습니다.** [Dandelion](https://kisunyoon.github.io/living-math/#work-3)은 330개 다발마다 솜털 32가닥을 그립니다. 한 프레임에 솜털만 10,560가닥입니다. 목록에는 정지 이미지를 쓰고 선택한 작품만 캔버스에 그립니다. 제목 옆의 금색 로고는 별도로 움직이는 SVG입니다.
 - **정적 파일로 배포할 수 있습니다.** 관람 중에는 AI API 호출이나 서버의 프레임 계산이 없습니다. 파일 전송과 관람자 기기의 CPU·GPU 사용, 배터리 소모는 남습니다. 같은 장면을 많은 기기에서 일정한 프레임률로 보여 주는 것이 중요하다면 미리 만든 영상과 실제 기기에서 비교해 보세요.
 
-현재 갤러리는 HTML, CSS, JavaScript, Canvas 2D, SVG와 JPG를 사용합니다. 빌드 도구, 외부 런타임 라이브러리, WebGL 셰이더, 영상 생성 API는 필요하지 않습니다. 앞선 실험에서 휴대폰 감상용으로 만든 MP4와 아래의 영상 출력 실습은 웹 전시의 재생 경로와 별개입니다.
+현재 갤러리는 HTML, CSS, JavaScript, Canvas 2D, SVG와 JPG를 사용합니다. 빌드 도구, 외부 런타임 라이브러리, WebGL 셰이더, 영상 생성 API는 필요하지 않습니다.
 
 ### 실제 수정 사례 · 골격의 움직임을 유지하며 원의 크기만 바꾸기
 
@@ -345,7 +345,7 @@ The order of the cards and their links live in `index.html`. The viewer in `gall
 - **A lighter grid.** [Dandelion](https://kisunyoon.github.io/living-math/#work-3) draws 32 hairs on each of 330 tufts, or 10,560 hairs per frame. The grid uses still previews. Only the selected work animates on the canvas. The gold mark beside the title is a separate animated SVG.
 - **Static hosting.** The gallery makes no AI inference calls and requires no server-side frame rendering during playback. File transfer, computation on the viewer’s device, and battery use still matter. For a fixed presentation across many devices, compare live rendering with a pre-encoded clip on the target hardware.
 
-The gallery uses HTML, CSS, JavaScript, Canvas 2D, SVG, and JPG images. It needs no build step, external runtime library, WebGL shader, or video generation API. We made MP4 previews of earlier studies for mobile viewing. Those files and the optional export exercise below are separate from the web gallery’s playback path.
+The gallery uses HTML, CSS, JavaScript, Canvas 2D, SVG, and JPG images. It needs no build step, external runtime library, WebGL shader, or video generation API.
 
 ### A real edit · Change only the rings
 

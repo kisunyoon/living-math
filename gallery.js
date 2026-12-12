@@ -28,10 +28,13 @@ function openWork(item){
  $('aside h2').textContent=item.querySelector('h2').textContent
  $('aside strong').textContent=item.querySelector('p').textContent
  $('aside p').textContent=item.querySelector('div').textContent
- const [name,equation,key]=mathNotes[item.dataset.index]
+ const [name,equation,key,notes]=mathNotes[item.dataset.index]
  $('#math h3').textContent=name
  $('.equation').textContent=equation
  $('.key').textContent=key
+ $('#model').open=false
+ $('#model').hidden=!notes
+ $('.explain').textContent=notes||''
  if(!viewer.open){viewer.showModal();playing=auto||!matchMedia('(prefers-reduced-motion:reduce)').matches}
  viewer.scrollTop=0;update();resize();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)
  history.replaceState(null,'','#work-'+(+item.dataset.index+1))

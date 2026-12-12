@@ -10,7 +10,9 @@ Dandelion | Spherical Harmonics | Radiolaria
 
 ## 한국어 · 코드로 그리는 움직임
 
-**Living Mathematics**는 AI와 함께 만든 애니메이션 여덟 편을 선보이는 온라인 전시입니다. 제작자는 원하는 장면과 움직임을 말로 설명하고, AI에게 **그 장면을 화면에 그리는 프로그램**을 작성해 달라고 요청했습니다. 관람자가 작품을 열면 브라우저가 이 프로그램을 실행해 매 순간 달라지는 장면을 그립니다.
+**Living Mathematics에 전시된 여덟 작품의 애니메이션은 100% 코드로만 생성됩니다.** 각 프레임을 그릴 때 외부 이미지 파일이나 동영상 파일을 전혀 사용하지 않습니다. 저장소의 JPG 파일은 작품 목록에 표시하는 미리보기용 정지 이미지입니다.
+
+제작자는 원하는 장면과 움직임을 말로 설명하고, AI에게 **그 장면을 화면에 그리는 프로그램**을 작성해 달라고 요청했습니다. 관람자가 작품을 열면 브라우저가 이 프로그램을 실행해 매 순간 달라지는 장면을 그립니다.
 
 ### 바람에 흔들리는 민들레를 만드는 두 가지 방법
 
@@ -421,7 +423,9 @@ python export_video.py
 
 ## English · Drawing motion with code
 
-**Living Mathematics** brings together eight animations created with the help of AI. For each work, we described a scene and asked an AI coding assistant to **write a program that draws it and sets it in motion**. When you open a work, your browser runs the program to draw each frame.
+**All eight animations in Living Mathematics are generated 100% from code.** The browser draws every frame without using any external image or video files. The JPG files in this repository serve only as thumbnails in the gallery grid.
+
+For each work, we described a scene and asked an AI coding assistant to **write a program that draws it and sets it in motion**. When you open a work, your browser runs the program to draw each frame.
 
 ### Two ways to make a dandelion sway
 

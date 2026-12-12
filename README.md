@@ -10,61 +10,73 @@ Dandelion | Spherical Harmonics | Radiolaria
 
 ## 한국어 · 움직임을 만드는 코드를 전시하다
 
-**Living Mathematics**는 수학적 규칙으로 움직임을 그리는 여덟 작품을 모은 웹 전시입니다. 제작자는 화면을 보며 무엇을 바꾸고 무엇을 남길지 정했고, AI 코딩 도구로 그 결정을 JavaScript에 옮겼습니다. 작품을 열면 관람자의 브라우저가 그 코드를 실행해 매 프레임을 그립니다.
+**Living Mathematics**는 AI와 함께 만든 애니메이션 여덟 편을 선보이는 온라인 전시입니다. 이 작품들을 만들 때 AI에 요청한 것은 **장면을 그리고 움직이게 하는 프로그램**입니다. 작품을 열면 관람자의 브라우저가 이 프로그램을 실행해 순간순간 달라지는 모습을 화면에 그립니다.
 
-### 영상 생성 모델로 클립을 만드는 방식과 어떻게 다른가
+### 같은 민들레를 두 가지 방식으로 만든다면
 
-텍스트나 참고 이미지를 영상 생성 모델에 입력하면, 보통은 모델이 만들어 낸 여러 장면 중 하나를 고르고 필요한 구간을 편집합니다. 빛이 반투명한 해파리의 몸을 통과하는 모습이나 물속 카메라의 움직임처럼, 말로는 묘사할 수 있어도 수식으로 정하기 어려운 장면을 탐색할 때 유용합니다.
+어두운 배경에 하얀 민들레 홀씨가 바람에 흔들리는 장면을 떠올려 보세요. 영상 생성 모델과 AI 코딩 도구에 똑같은 장면을 설명하더라도, 무엇을 만들어 달라고 요청하느냐에 따라 작업 방식이 달라집니다.
 
-이 전시에서 AI에 요청한 결과물은 **형태와 움직임을 계산하는 코드**입니다. 예를 들어 [Luminous Medusa](https://kisunyoon.github.io/living-math/#work-1)의 해파리는 몸통이 넓어질 때 납작해집니다. 촉수의 물결은 별도의 항으로 표현합니다. 촉수 끝이 너무 크게 흔들리면 몸통의 박자를 그대로 두고 촉수 쪽 계수만 바꿔 볼 수 있습니다.
-
-| 작업 | 영상 생성 모델로 클립을 만드는 경우 | 이 저장소에서 작업하는 경우 |
+| 작업 | 영상 생성 모델로 만드는 경우 | 이 전시에서 사용한 방식 |
 |---|---|---|
-| 첫 시안 | 장면, 조명, 카메라 움직임을 지시하고 생성 결과를 고릅니다. | 기준 형태와 좌표를 정하고 시간에 따라 바뀔 변수를 선택합니다. |
-| 부분 수정 | 지원되는 도구에 따라 마스크, 참조 프레임, 구간 재생성 등을 사용합니다. | 대상 함수와 계수를 바꾼 뒤 같은 시각의 화면을 비교합니다. |
-| 버전 관리 | 원본 클립, 프롬프트, 모델 설정과 편집 이력을 보관합니다. | Git에서 코드와 수식의 변경 내역을 함께 추적합니다. |
-| 전달과 재생 | 인코딩한 영상을 플레이어에서 재생할 수 있습니다. | 웹에서는 브라우저가 그립니다. 녹화본이 필요하면 별도로 인코딩할 수 있습니다. |
+| 첫 요청의 예 | “민들레 솜털이 산들바람에 흔들리는 영상을 만들어 줘.” | “민들레 솜털이 산들바람에 흔들리는 모습을 브라우저에서 그리는 코드를 짜 줘.” |
+| 첫 결과 | 생성된 영상 클립을 재생해 봅니다. | 작성된 코드를 실행해 움직임을 봅니다. |
+| “솜털 끝만 조금 덜 흔들리게 해 줘.” | 도구에 따라 영역을 지정해 편집하거나, 장면을 다시 생성해 결과를 고릅니다. | 솜털 끝의 움직임을 정하는 값을 찾아 줄이고, 같은 시점에서 전후를 비교합니다. |
 
-### 실제 제작 과정
+**그림을 먼저 그리거나 수식을 직접 세울 필요는 없습니다.** 원하는 모습과 움직임을 한꺼번에 설명하면 AI가 형태를 구성하는 방법과 시간에 따라 그 형태를 바꾸는 규칙을 함께 제안할 수 있습니다. 제작자는 시안을 보면서 어떤 움직임이 자연스러운지, 어떤 부분을 그대로 남길지 판단합니다.
+
+### 어디서 시작할 수 있을까
+
+- **말로 묘사하기**　“가느다란 솜털 수천 가닥이 둥글게 모여 있고, 끝으로 갈수록 바람에 더 많이 휘어지게 해 줘.” 이처럼 눈에 보일 특징부터 정할 수 있습니다.
+- **참고 이미지 보여 주기**　초기 해바라기 실험에서는 이미지에 담긴 꽃의 크기와 구도를 기준으로 화면 중앙에 꽃을 배치했습니다. 이후 씨앗이 저마다 움직이도록 하고, 움직이는 폭을 이전의 ⅔로 줄였습니다. 이미지는 구도를 설명하는 데 썼고, 움직임은 코드로 정했습니다.
+- **수학적 개념을 제시하기**　[Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10)처럼 구면조화함수에서 출발할 수도 있습니다. 이 작품에서는 구의 반지름을 방향에 따라 바꿔 세 개의 능선이 돌게 하고, 별도의 파동을 더해 표면에 잔물결을 만들었습니다.
+
+세 가지를 자유롭게 섞어도 됩니다. 처음에는 말로만 설명하고, 시안을 본 뒤 원하는 구도에 가까운 이미지를 보여 주는 식입니다.
+
+### 한 문장이 움직임이 되기까지
+
+[**Dandelion**](https://kisunyoon.github.io/living-math/#work-3)에서 “끝으로 갈수록 더 많이 휘어지게”라는 표현이 어떻게 코드로 옮겨지는지 살펴보겠습니다. 솜털 한 가닥의 밑동을 0, 끝을 1로 두고 그 사이의 위치를 $s$라고 하면, [그리기 함수](art.js) `puff()`에서 바람에 따라 좌우로 흔들리는 부분은 다음과 같습니다.
+
+$$
+\Delta x = 6s^2\sin(3t+i)
+$$
+
+$t$는 작품 속 시간(초), $i$는 솜털 다발의 번호입니다. 이 흔들림은 밑동에서 0이고, 중간에서는 최대 1.5단위, 끝에서는 최대 6단위입니다. 다발마다 흔들리는 타이밍도 조금씩 다릅니다. **6을 3으로 바꾸면 이 흔들림의 폭만 절반으로 줄어듭니다.** 민들레 전체가 기우는 움직임과 다발의 배치는 그대로입니다.
+
+수식을 몰라도 같은 수정을 요청할 수 있습니다. “민들레 전체가 흔들리는 모습은 그대로 두고, 솜털이 밑동을 기준으로 좌우로 휘는 폭만 절반으로 줄여 줘”라고 요청한 뒤, 실제로 그 부분만 달라졌는지 확인하면 됩니다.
 
 ```mermaid
 flowchart TD
-  A["형태와 움직임을 말로 설명"] --> B["AI와 함께 JavaScript 작성"]
-  B --> C["정지 화면과 움직임 검토"]
-  C --> D{"의도한 부분만 바뀌었나?"}
-  D -->|수정 필요| E["유지할 요소와 바꿀 수치를 지정"]
+  A["원하는 모습과 움직임 설명"] --> B["AI가 형태와 움직임을 코드로 구현"]
+  B --> C["브라우저에서 시안 확인"]
+  C --> D{"원하는 움직임인가?"}
+  D -->|아니요| E["유지할 부분과 바꿀 부분을 구분해 요청"]
   E --> B
-  D -->|확인| F["작품과 수식 해설을 갤러리에 연결"]
-  F --> G["GitHub에 저장하고 Pages에 게시"]
+  D -->|예| F["수식 해설과 작은 화면에서의 동작 확인"]
+  F --> G["GitHub Pages에 게시"]
 ```
 
-초기 실험에서는 베타 물고기의 지느러미와 해바라기 꽃잎을 가는 선으로 그렸습니다. 꽃잎 한 장의 결을 표현하는 선을 7개에서 31개로 늘려 보았지만, 원래의 7줄 구성을 다시 선택했습니다. 씨앗은 동심원으로 퍼지는 파동 대신 각자의 자리에서 움직이게 했고, 마지막에는 이동 폭만 이전의 ⅔로 줄였습니다. 두 실험작은 현재 전시 목록에 없습니다. 여기서 얻은 교훈은 **디테일을 더하는 일과 원하는 움직임을 찾는 일을 구분하는 것**이었습니다.
+### 작품을 열면 누가 그림을 그릴까
 
-### 관람자의 브라우저에서 일어나는 일
+작품을 감상하는 동안에는 AI를 호출하지 않습니다. 브라우저가 작품의 재생 시간에 따라 점과 선의 위치를 계산해 한 장을 그리고, 시간이 흐르면 새 위치를 계산해 다음 장을 그립니다.
 
 ```mermaid
 flowchart TD
-  A["GitHub Pages에서 정적 파일 전송"] --> B["HTML과 CSS로 전시 목록 표시"]
-  B --> C["JPG 미리보기와 SVG 로고"]
-  B --> D["작품 선택 또는 작품 주소로 접속"]
-  D --> E["gallery.js가 작품 번호와 시간을 전달"]
-  E --> F["art.js가 좌표와 색을 계산"]
-  F --> G["Canvas 2D에 한 프레임 그리기"]
-  G -->|재생 중| E
-  D --> H["math.js에서 같은 번호의 수식과 설명 표시"]
+  A["GitHub Pages에서 파일 받기"] --> B["작품 목록에 JPG 미리보기 표시"]
+  B --> C["작품 열기"]
+  C --> D["gallery.js가 작품 번호와 재생 시간 전달"]
+  D --> E["art.js가 좌표와 색을 계산해 Canvas 2D에 그리기"]
+  E -->|재생 중| D
+  C --> F["math.js에서 해당 작품의 수식과 해설 읽기"]
 ```
 
-여기서 `index.html`은 전시 순서와 작품별 링크를 정합니다. `gallery.js`는 `requestAnimationFrame`으로 화면을 갱신하고, `art.js`의 `render(ctx, index, time)`은 가로와 세로가 각각 800단위인 좌표계에서 작품을 그립니다. `math.js`는 해설을 제공하며 그림을 계산하지 않습니다. 따라서 코드에서 계수를 바꾸면 해설도 함께 검토해야 합니다.
+### 이 방식의 장점과 비용
 
-### 이 방식으로 얻은 장점과 감수할 비용
+- **수정 범위를 좁힐 수 있습니다.** 형태와 움직임을 나눠 구현하면 원하는 부분만 바꾸기 쉽습니다. 여러 요소가 하나의 값에 연결돼 있다면 먼저 코드를 분리해야 합니다. [math.js](math.js)의 수식 해설은 별도로 작성하므로 수정한 코드와 일치하는지도 확인해야 합니다.
+- **수정 전후를 같은 조건에서 비교할 수 있습니다.** Git에 이전 버전을 남겨 두고 두 버전의 3초 장면을 나란히 볼 수 있습니다. `render()`는 매번 공통 난수 생성기를 같은 값으로 초기화합니다. 난수를 뽑는 순서가 같으면 같은 배치를 재현할 수 있지만, 기기마다 픽셀까지 일치한다고 보장할 수는 없습니다.
+- **재생 길이를 미리 정할 필요가 없습니다.** 한 작품을 계속 보고 싶다면 프로그램이 다음 장면을 계속 그립니다. 슬라이드 쇼의 15초는 작품이 바뀌는 간격입니다. 짧은 영상으로 저장해 이음새 없이 반복하려면 배경까지 포함해 움직임의 주기를 맞춰야 합니다.
+- **정적 웹 호스팅으로 전시할 수 있습니다.** 제작 중에는 AI 도구 이용료가 들 수 있지만, 감상할 때는 AI 사용료가 발생하지 않습니다. 미리 만든 영상도 정적 파일로 배포할 수 있습니다. 이 전시에서는 서버가 파일을 전송하고, 그림을 그리는 연산은 관람자의 기기가 맡습니다. Dandelion은 매 프레임 330개 다발에 32가닥씩, 총 10,560가닥을 그립니다. 그래서 목록에는 정지 이미지를 두고 선택한 작품만 실시간으로 그립니다. 그래도 기기에 따라 움직임의 부드러움과 배터리 소모가 달라집니다.
 
-- **작은 수정의 범위를 수치로 정할 수 있습니다.** Radiolaria에서는 원의 크기 변화에 상한을 두고, 회전 속도와 골격은 그대로 유지했습니다. 아래에서 직접 값을 바꿔 볼 수 있습니다.
-- **같은 장면을 다시 그려 비교할 수 있습니다.** `render()`는 매 프레임 공통 난수 생성기의 상태를 43으로 되돌립니다. 같은 코드, 시각, 화면 크기, 난수 호출 순서를 유지하면 점의 배치를 다시 얻을 수 있습니다. 그래픽 환경에 따라 픽셀 단위의 차이는 생길 수 있습니다.
-- **관람자가 원하는 만큼 한 작품을 볼 수 있습니다.** `Slideshow`의 15초는 다음 작품으로 넘어가는 간격입니다. 한 작품의 재생 시간에 정해진 끝은 없습니다. 같은 모습이 정확히 반복되는 영상이 필요하다면 별도로 주기를 맞춰야 합니다.
-- **목록에서는 여덟 작품을 동시에 그리는 부담을 줄였습니다.** [Dandelion](https://kisunyoon.github.io/living-math/#work-3)은 330개 다발마다 솜털 32가닥을 그립니다. 한 프레임에 솜털만 10,560가닥입니다. 목록에는 정지 이미지를 쓰고 선택한 작품만 캔버스에 그립니다. 제목 옆의 금색 로고는 별도로 움직이는 SVG입니다.
-- **정적 파일로 배포할 수 있습니다.** 관람 중에는 AI API 호출이나 서버의 프레임 계산이 없습니다. 파일 전송과 관람자 기기의 CPU·GPU 사용, 배터리 소모는 남습니다. 같은 장면을 많은 기기에서 일정한 프레임률로 보여 주는 것이 중요하다면 미리 만든 영상과 실제 기기에서 비교해 보세요.
-
-현재 갤러리는 HTML, CSS, JavaScript, Canvas 2D, SVG와 JPG를 사용합니다. 빌드 도구, 외부 런타임 라이브러리, WebGL 셰이더, 영상 생성 API는 필요하지 않습니다.
+빛이 해파리의 반투명한 몸을 통과하는 장면처럼 복잡한 질감을 탐색할 때는 영상 생성 모델로 여러 시안을 보는 편이 더 수월할 수 있습니다. 반면 “몸통의 박자는 그대로 두고 촉수 끝의 움직임만 줄이자”처럼 **어떤 움직임을 얼마나 바꿀지**가 중요할 때는 코드로 표현한 규칙이 유용합니다.
 
 ### 실제 수정 사례 · 골격의 움직임을 유지하며 원의 크기만 바꾸기
 
@@ -287,61 +299,73 @@ python export_video.py
 
 ## English · Drawing motion with code
 
-**Living Mathematics** is a web exhibition of eight works of generative art. The artist reviewed each iteration, deciding which details to change and which to preserve. An AI coding assistant helped translate those decisions into JavaScript. When you open a work, your browser runs that code to draw each frame.
+**Living Mathematics** is an online exhibition of eight animations made with the help of AI. For each work, we asked an AI coding assistant to **write a program that draws the scene and sets it in motion**. When you open a work, your browser runs that program to draw each frame.
 
-### How this differs from generating a video clip
+### Two ways to make a dandelion sway
 
-In a typical text-to-video or image-to-video workflow, you describe a shot, select a take, and edit or regenerate sections of it. This is useful for exploring effects that are easy to describe but difficult to specify mathematically, such as light passing through a jellyfish or the movement of an underwater camera.
+Imagine a white dandelion against a dark background, its fine hairs stirring in a breeze. You could describe the same scene to a video generation model and to an AI coding assistant. What you ask each tool to produce shapes how you work on the next draft.
 
-Here, the requested output from the AI was **code that defines shape and motion**. Watch the bell of [Luminous Medusa](https://kisunyoon.github.io/living-math/#work-1) flatten as it widens. Separate terms govern the ripples along the tentacles. If the tips sway too far, you can adjust their amplitude while preserving the rhythm of the bell.
-
-| Task | A typical video generation workflow | This repository |
+| Task | With a video generation model | In this exhibition |
 |---|---|---|
-| First pass | Describe the scene, lighting, and camera movement. Choose a take. | Define the geometry, choose coordinates, and decide what varies with time. |
-| Local revision | Depending on the tool, use masks, reference frames, or partial regeneration. | Edit a function or coefficient and compare frames at matching times. |
-| Version history | Save the clips, prompts, model settings, and edits. | Track revisions to the code and mathematical notes together in Git. |
-| Delivery | Play an encoded clip in a video player. | Draw in the browser, with the option to encode a separate clip. |
+| Sample request | “Make a video of dandelion hairs swaying in a breeze.” | “Write code for a browser animation of dandelion hairs swaying in a breeze.” |
+| First look | Watch the generated clip. | Run the program and watch the animation. |
+| “Can the tips sway a little less?” | Depending on the tool, edit a selected region or regenerate the shot and choose a take. | Reduce the value that controls the sway of the tips. Compare both versions at the same point in time. |
 
-### How we made the works
+**You can start without a drawing or an equation.** Describe the appearance and motion together. The coding assistant can propose how to construct the shape and how to vary it over time. As you watch each draft, you decide which movements feel right and what to keep.
+
+### Three ways to start
+
+- **Describe the scene.** “Arrange thousands of fine hairs in a ball. Let each hair bend more as it approaches the tip.” Visible details like these are enough to begin.
+- **Show a reference image.** In an early sunflower study, we used an image to set the scale of the bloom and centered it in the frame. Later we asked for the seeds to move individually, then reduced their range of motion to two thirds of its previous value. The image guided the composition. Code governed the motion.
+- **Name a mathematical idea.** In [Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10), the radius varies with direction to create three rotating ridges. A separate wave adds smaller ripples to the surface.
+
+You can combine these approaches. For instance, you might start with a verbal description and bring in a reference image after seeing the first draft.
+
+### How a phrase becomes motion
+
+Consider what “bend more toward the tip” means in [**Dandelion**](https://kisunyoon.github.io/living-math/#work-3). Let $s$ measure position along a hair, from 0 at the base to 1 at the tip. In the drawing function `puff()` in [art.js](art.js), one term controls the side-to-side motion of each hair.
+
+$$
+\Delta x = 6s^2\sin(3t+i)
+$$
+
+Here $t$ is animation time in seconds and $i$ identifies the tuft. This term contributes no motion at the base. Its maximum displacement is 1.5 drawing units halfway along the hair and 6 at the tip. The tuft number shifts the timing from one tuft to the next. **Changing 6 to 3 halves this component of the sway.** The seed head still tilts as before, and the tufts keep their arrangement.
+
+You can ask for the same edit in plain language. “Keep the sway of the whole seed head. Halve the side-to-side motion of the hair tips relative to their bases.” Then watch the result to check that only the intended movement changed.
 
 ```mermaid
 flowchart TD
-  A["Describe the form and motion"] --> B["Write JavaScript with AI assistance"]
-  B --> C["Review stills and moving studies"]
-  C --> D{"Did only the intended features change?"}
-  D -->|Revise| E["Specify what to keep and what to adjust"]
+  A["Describe the appearance and motion"] --> B["AI writes code for the shape and motion"]
+  B --> C["Run the draft in a browser"]
+  C --> D{"Does it move as intended?"}
+  D -->|No| E["Specify what to keep and what to change"]
   E --> B
-  D -->|Accept| F["Connect the work and its math notes"]
-  F --> G["Commit to GitHub and publish on Pages"]
+  D -->|Yes| F["Check the math notes and test on a small screen"]
+  F --> G["Publish on GitHub Pages"]
 ```
 
-Early studies used fine lines to draw the fins of a betta fish and the petals of a sunflower. We increased the number of lines per petal from seven to 31, then chose the seven-line version. We replaced concentric waves across the seed head with independent motion around each seed’s anchor. In the final pass, we reduced the displacement to two thirds of its previous value. Neither study is in the current exhibition. They taught us to evaluate **the density of detail and the quality of motion separately**.
+### What draws the work when you open it?
 
-### What happens in the browser
+Playback requires no AI calls. The browser calculates where the points and lines belong at the current animation time and draws a frame. As time advances, it repeats the calculation for the next frame.
 
 ```mermaid
 flowchart TD
-  A["GitHub Pages serves static files"] --> B["HTML and CSS lay out the gallery"]
-  B --> C["JPG previews and an SVG logo"]
-  B --> D["Select a work or follow a direct link"]
-  D --> E["gallery.js passes the ID and time"]
-  E --> F["art.js computes geometry and color"]
-  F --> G["Canvas 2D draws one frame"]
-  G -->|Playing| E
-  D --> H["math.js supplies notes for the same ID"]
+  A["Load files from GitHub Pages"] --> B["Show JPG previews in the grid"]
+  B --> C["Open a work"]
+  C --> D["gallery.js passes the work ID and animation time"]
+  D --> E["art.js computes positions and colors and draws on Canvas 2D"]
+  E -->|While playing| D
+  C --> F["Read the equation and notes from math.js"]
 ```
-
-The order of the cards and their links live in `index.html`. The viewer in `gallery.js` schedules updates with `requestAnimationFrame`. The function `render(ctx, index, time)` in `art.js` draws in an 800-unit square. The equations in `math.js` explain the image. They do not drive the renderer, so review the notes whenever you change a coefficient.
 
 ### Benefits and trade-offs
 
-- **Precise revisions.** We bounded the size changes of the rings in Radiolaria without changing the shell geometry or rotation rates. Try the edit below.
-- **Repeatable comparisons.** Each call to `render()` resets the shared random generator to 43. The same code, time, canvas dimensions, and sequence of random draws reproduce the layout. Individual pixels can vary across graphics systems.
-- **Open-ended viewing.** The 15-second slideshow interval controls when the viewer advances. An individual work can keep running indefinitely. A seamless loop requires separate timing decisions.
-- **A lighter grid.** [Dandelion](https://kisunyoon.github.io/living-math/#work-3) draws 32 hairs on each of 330 tufts, or 10,560 hairs per frame. The grid uses still previews. Only the selected work animates on the canvas. The gold mark beside the title is a separate animated SVG.
-- **Static hosting.** The gallery makes no AI inference calls and requires no server-side frame rendering during playback. File transfer, computation on the viewer’s device, and battery use still matter. For a fixed presentation across many devices, compare live rendering with a pre-encoded clip on the target hardware.
+- **Precise edits.** When the code separates shape from motion, you can change one detail at a time. If several features share a control, you may need to separate them first. The equations in [math.js](math.js) are written separately, so check that they still describe the revised code.
+- **Repeatable comparisons.** Keep the earlier version in Git and compare both versions three seconds into the animation. Each call to `render()` resets the shared random number generator to the same seed. Drawing random values in the same order lets you reproduce the layout, though individual pixels can vary across devices.
+- **Open-ended viewing.** The program can keep drawing for as long as you watch. The 15-second slideshow interval controls when the viewer moves to the next work. For a seamless video loop, you need to coordinate the cycles of all moving elements, including the background.
+- **Static hosting.** AI tools may cost money during production, but viewing a work incurs no AI fees. A prerecorded video can also use static hosting. In this gallery, the server delivers the files. The viewer’s device does the drawing. Dandelion draws 330 tufts of 32 hairs each, or 10,560 hairs per frame. To limit that workload, the grid uses still previews and only the selected work animates on the canvas. Smoothness and battery use still vary by device.
 
-The gallery uses HTML, CSS, JavaScript, Canvas 2D, SVG, and JPG images. It needs no build step, external runtime library, WebGL shader, or video generation API.
+For a shot of light passing through the translucent bell of a jellyfish, a video generation model may make it easier to explore several treatments of light and texture. Code is especially useful when you care about **which movement changes and by how much**, as in “Keep the rhythm of the bell and reduce the sway of the tentacle tips.”
 
 ### A real edit · Change only the rings
 

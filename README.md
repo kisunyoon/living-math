@@ -10,8 +10,6 @@ Dandelion | Spherical Harmonics | Radiolaria
 
 ## 한국어 · 움직임을 만드는 코드를 전시하다
 
-[**Radiolaria**](https://kisunyoon.github.io/living-math/#work-11)의 바깥 껍질에서 작은 원 하나를 눈으로 따라가 보세요. 이웃한 원이 커지는 동안 이 원은 작아지기도 합니다. 뒤에서는 두 겹의 골격이 서로 반대 방향으로 돕니다. 이 장면은 “골격과 가시의 움직임은 그대로 두고, 표면의 원만 저마다 조금씩 커졌다 작아지게 해 달라”는 요청에서 발전했습니다.
-
 **Living Mathematics**는 수학적 규칙으로 움직임을 그리는 여덟 작품을 모은 웹 전시입니다. 제작자는 화면을 보며 무엇을 바꾸고 무엇을 남길지 정했고, AI 코딩 도구로 그 결정을 JavaScript에 옮겼습니다. 작품을 열면 관람자의 브라우저가 그 코드를 실행해 매 프레임을 그립니다.
 
 ### 영상 생성 모델로 클립을 만드는 방식과 어떻게 다른가
@@ -288,8 +286,6 @@ python export_video.py
 <a id="en"></a>
 
 ## English · Drawing motion with code
-
-Follow a single ring on the outer shell of [**Radiolaria**](https://kisunyoon.github.io/living-math/#work-11). It sometimes contracts as its neighbor expands. Behind it, two lattices turn in opposite directions. A precise request shaped this scene. Could each ring gently change size at its own pace while the lattice and spines kept moving exactly as before?
 
 **Living Mathematics** is a web exhibition of eight works of generative art. The artist reviewed each iteration, deciding which details to change and which to preserve. An AI coding assistant helped translate those decisions into JavaScript. When you open a work, your browser runs that code to draw each frame.
 

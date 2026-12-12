@@ -24,13 +24,51 @@ Dandelion | Spherical Harmonics | Radiolaria
 
 **그림을 먼저 그리거나 수식을 직접 세울 필요는 없습니다.** 원하는 모습과 움직임을 한꺼번에 설명하면 AI가 형태를 구성하는 방법과 시간에 따라 그 형태를 바꾸는 규칙을 함께 제안할 수 있습니다. 제작자는 시안을 보면서 어떤 움직임이 자연스러운지, 어떤 부분을 그대로 남길지 판단합니다.
 
-### 어디서 시작할 수 있을까
+<a id="prompts-ko"></a>
 
-- **말로 묘사하기**　“가느다란 솜털 수천 가닥이 둥글게 모여 있고, 끝으로 갈수록 바람에 더 많이 휘어지게 해 줘.” 이처럼 눈에 보일 특징부터 정할 수 있습니다.
-- **참고 이미지 보여 주기**　초기 해바라기 실험에서는 이미지에 담긴 꽃의 크기와 구도를 기준으로 화면 중앙에 꽃을 배치했습니다. 이후 씨앗이 저마다 움직이도록 하고, 움직이는 폭을 이전의 ⅔로 줄였습니다. 이미지는 구도를 설명하는 데 썼고, 움직임은 코드로 정했습니다.
-- **수학적 개념을 제시하기**　[Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10)처럼 구면조화함수에서 출발할 수도 있습니다. 이 작품에서는 구의 반지름을 방향에 따라 바꿔 세 개의 능선이 돌게 하고, 별도의 파동을 더해 표면에 잔물결을 만들었습니다.
+### 세 가지 출발점과 프롬프트 예시
 
-세 가지를 자유롭게 섞어도 됩니다. 처음에는 말로만 설명하고, 시안을 본 뒤 원하는 구도에 가까운 이미지를 보여 주는 식입니다.
+“수학적으로 모델링하고 JavaScript로 구현해 줘”라는 요청에 **무엇을 계산할지, 어떤 결과물을 받을지, 어떻게 확인할지**를 덧붙여 보세요. 어떤 소재에나 쓸 수 있는 기본 문장은 다음과 같습니다.
+
+> 장면을 점, 선, 곡면 같은 기본 요소로 나눠 줘. 각 요소의 기준 모양과 위치를 정하고, 시간이 흐르면 위치나 크기가 어떻게 달라지는지 수식으로 표현해 줘. 수식의 각 변수가 화면에서 무엇을 바꾸는지 설명해 줘. 그 수식을 JavaScript 함수로 구현하고, 브라우저가 매 프레임 경과 시간에 맞춰 좌표를 계산해 Canvas 2D에 그리도록 해 줘. 브라우저에서 바로 열 수 있는 HTML 파일 하나로 만들어 줘. 움직임의 폭과 속도를 따로 조절하는 방법도 알려 줘.
+
+아래는 이 기본 문장을 소재에 맞게 풀어 쓴 예시입니다. 각각 독립적으로 사용할 수 있으며, 두 번째 예시에는 참고 이미지를 첨부하세요.
+
+#### 1. 원하는 장면을 말로 묘사하기 · [Dandelion](https://kisunyoon.github.io/living-math/#work-3)
+
+> 짙은 청록색 배경에 하얀 민들레 홀씨가 둥글게 모여 있는 모습을 그려 줘. 멀리서 보면 하나의 구처럼 보이고, 가까이서 보면 가느다란 솜털 수천 가닥이 구별되면 좋겠어. 줄기와 꽃머리는 산들바람에 천천히 기울고, 솜털은 다발마다 조금씩 다른 박자로 휘어지게 해 줘.
+>
+> 다발을 구면에 고르게 배치하고 평면에 투영하는 방법을 골라 줘. 솜털의 밑동은 다발에 붙어 있고 끝으로 갈수록 더 많이 휘도록, 밑동에서부터의 상대 위치와 시간을 이용해 휘어지는 정도를 수식으로 표현해 줘. 다발마다 흔들리기 시작하는 시점을 다르게 하되 매 프레임 위치가 무작위로 튀지 않게 해 줘.
+>
+> 사용한 수식과 변수의 의미를 설명하고, JavaScript와 Canvas 2D로 구현해 HTML 파일 하나에 담아 줘. 전체가 기우는 속도는 그대로 두고 솜털이 휘는 폭만 절반으로 줄이려면 코드에서 어느 값을 바꾸면 되는지도 보여 줘.
+
+**이 요청을 받으면 AI는 어떤 작업을 할까요?**
+
+1. **민들레의 기하학적 구조를 설계합니다.** 줄기, 중심에서 뻗는 가는 축, 축 끝에 달린 솜털 다발을 각각 어떤 곡선으로 그릴지 정합니다.
+2. **솜털의 공간적 배치를 정합니다.** 구면 위에 다발의 중심을 배치하고, 이를 화면 좌표로 옮긴 뒤 각 중심에서 솜털이 방사형으로 뻗도록 합니다.
+3. **움직임을 표현할 수학 함수를 고릅니다.** 민들레 전체가 기우는 움직임과 각 다발의 솜털이 휘는 움직임을 구분해 모델링합니다.
+4. **색상과 명암, 투명도를 설계합니다.** 앞뒤 다발의 밝기를 달리하고 여러 가닥이 겹쳐도 결이 보이도록 선의 투명도를 조절합니다.
+5. **애니메이션 코드를 작성합니다.** 경과 시간을 수식에 대입해 각 점의 위치를 계산하고, 그 점들을 선으로 이어 매 프레임 다시 그립니다.
+
+#### 2. 참고 이미지로 구도와 비율 정하기 · 해바라기
+
+> 첨부한 해바라기 이미지에서 꽃의 지름이 화면 너비의 어느 정도인지, 씨앗이 모인 중심부와 꽃잎의 비율이 어떤지 먼저 추정해 줘. 그 비율을 참고해 정사각형 화면 한가운데에 꽃의 중심을 놓고, 아래로 짧고 굵은 줄기를 그려 줘. 잎사귀는 생략해 줘.
+>
+> 꽃잎의 윤곽과 안쪽의 가는 결을 곡선으로 그려 줘. 바람이 불면 꽃잎의 뿌리는 꽃에 붙어 있고 끝부분은 조금 늦게 따라오도록 해 줘. 갈색과 황토색 씨앗은 각자의 자리 근처에서 조금씩 움직이게 해 줘. 동심원 모양의 파동이 생기지 않도록 씨앗마다 움직임의 방향과 주기, 시작 위상을 한 번씩 정해 줘.
+>
+> 꽃잎의 휘어짐과 씨앗의 변위를 각각 수식으로 설명하고, 모든 요소를 JavaScript와 Canvas 2D로 직접 그려 줘. 참고 이미지 없이도 실행되는 HTML 파일 하나로 만들어 줘. 꽃잎의 움직임은 유지한 채 씨앗의 이동 폭만 처음의 ⅔로 줄이는 방법도 알려 줘.
+
+#### 3. 수학적 개념에서 출발하기 · [Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10)
+
+> 어두운 바탕에 청록색 선과 점으로 이루어진 입체적인 곡면을 그려 줘. 세 개의 큰 능선이 축 주위를 천천히 돌고 그 위로 잔물결이 지나가게 해 줘. 카메라는 고정해 줘.
+>
+> 구면조화함수를 이용해 방향과 시간에 따라 중심에서 표면까지의 거리가 달라지도록 모델링해 줘. 세 능선을 만드는 항을 고른 이유를 설명하고, 잔물결은 별도 항으로 더해 줘. 각도의 기준과 단위, 시간에 따라 변하는 위상을 명시해 줘. 반지름이 항상 양수가 되도록 계수를 정하고 그 근거를 보여 줘.
+>
+> 표면의 점을 3차원 직교좌표로 변환한 뒤 평면에 투영해 줘. JavaScript와 Canvas 2D로 구현해서 HTML 파일 하나로 만들어 줘. 능선의 회전 속도와 잔물결의 높이를 각각 조절할 수 있게 해 줘. 잔물결의 높이를 0으로 설정해도 세 능선이 계속 도는지 확인해 줘.
+
+마지막 예시는 전시작에서 파생한 변형입니다. 전시작은 반지름에 해당하는 값이 음수일 때 점이 원점을 지나 반대편에 나타나도록 허용합니다. 위 예시에서는 그 효과를 없애기 위해 양수 조건을 추가했습니다.
+
+세 가지 방법을 섞어도 됩니다. 먼저 말로 시안을 요청한 뒤 이미지로 구도를 조정하고, 마음에 드는 움직임을 수식으로 설명해 달라고 할 수도 있습니다.
 
 ### 한 문장이 움직임이 되기까지
 
@@ -313,13 +351,51 @@ Imagine a white dandelion against a dark background, its fine hairs stirring in 
 
 **You can start without a drawing or an equation.** Describe the appearance and motion together. The coding assistant can propose how to construct the shape and how to vary it over time. As you watch each draft, you decide which movements feel right and what to keep.
 
-### Three ways to start
+<a id="prompts-en"></a>
 
-- **Describe the scene.** “Arrange thousands of fine hairs in a ball. Let each hair bend more as it approaches the tip.” Visible details like these are enough to begin.
-- **Show a reference image.** In an early sunflower study, we used an image to set the scale of the bloom and centered it in the frame. Later we asked for the seeds to move individually, then reduced their range of motion to two thirds of its previous value. The image guided the composition. Code governed the motion.
-- **Name a mathematical idea.** In [Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10), the radius varies with direction to create three rotating ridges. A separate wave adds smaller ripples to the surface.
+### Three starting points and sample prompts
 
-You can combine these approaches. For instance, you might start with a verbal description and bring in a reference image after seeing the first draft.
+To make “Model this mathematically and implement it in JavaScript” more specific, say **what to calculate, what to deliver, and how to check the result**. Here is a reusable prompt.
+
+> Break the scene down into points, curves, surfaces, or other simple elements. Define each element’s initial shape and position. Write equations for how its position or size changes over time. Explain what each variable controls on screen. Implement the equations as JavaScript functions. On each frame, use elapsed time to calculate the coordinates and draw the scene with Canvas 2D. Deliver a single HTML file I can open in a browser. Show me how to adjust the amplitude and speed of the motion independently.
+
+Each example below adapts that prompt to a particular subject. You can use any one on its own. Attach a reference image for the second example.
+
+#### 1. Describe the scene · [Dandelion](https://kisunyoon.github.io/living-math/#work-3)
+
+> Draw a white dandelion seed head against a deep teal background. From a distance it should look like a sphere. Up close, I want to distinguish thousands of fine hairs. Let the stem and seed head sway slowly in a breeze, with the hairs in each tuft bending at slightly different times from those in neighboring tufts.
+>
+> Choose a way to distribute the tufts evenly over a sphere and project them onto a plane. Keep the base of each hair attached to its tuft and let the hair bend more toward its tip. Express the bend as a function of time and fractional distance along the hair. Give each tuft a different starting phase and keep it stable across frames to prevent jitter.
+>
+> Explain the equations and variables, then implement them in JavaScript using Canvas 2D. Deliver a single HTML file. Show me which value to change to halve the bending of the hairs while keeping the seed head swaying at the same speed.
+
+**What does this prompt ask the AI to do?**
+
+1. **Design the geometry.** Choose curves for the stem, the slender stalks radiating from the center, and the hairs at the end of each stalk.
+2. **Arrange the hairs in space.** Distribute the tuft centers over a sphere, project them onto the screen, and arrange the hairs around each center like spokes.
+3. **Choose functions for the motion.** Model the sway of the whole seed head separately from the bending of the hairs in each tuft.
+4. **Choose colors, shading, and opacity.** Vary brightness with depth and adjust opacity so individual strands remain visible where they overlap.
+5. **Write the animation code.** Evaluate the equations at the current animation time, connect the resulting points with lines, and redraw the scene each frame.
+
+#### 2. Use an image to guide composition and proportions · Sunflower
+
+> In the attached sunflower image, estimate the bloom’s diameter as a fraction of the frame width. Compare the size of the central seed disk with the length of the petals. Use those proportions to draw the bloom at the center of a square frame. Give it a short, thick stem and leave out the leaves.
+>
+> Draw the outlines and fine veins of each petal with curves. Keep the base of each petal attached to the bloom and let the tip respond to the breeze with a slight delay. Let the brown and ochre seeds drift gently around their individual resting positions. Choose a direction, period, and initial phase once per seed so the motion doesn’t form concentric waves.
+>
+> Explain the equations for petal bending and seed displacement separately. Draw every element in JavaScript with Canvas 2D. Deliver a single HTML file that runs without the reference image. Show me how to reduce the range of seed motion to two thirds of its original value while keeping the petals moving as before.
+
+#### 3. Start with a mathematical idea · [Spherical Harmonics](https://kisunyoon.github.io/living-math/#work-10)
+
+> Draw a three-dimensional surface with turquoise lines and dots against a dark background. Let three broad ridges turn slowly around an axis as fine ripples travel over them. Keep the camera fixed.
+>
+> Use spherical harmonics to model the distance from the center to the surface as a function of direction and time. Explain why the term you chose produces three ridges. Add a separate term for the ripples. Define the angle conventions and units, and show how the phase changes over time. Choose coefficients that keep the radius positive and show why that works.
+>
+> Convert the surface points to Cartesian coordinates in three dimensions and project them onto a plane. Implement the animation in JavaScript with Canvas 2D and deliver a single HTML file. Give me separate controls for the rotation speed of the ridges and the amplitude of the ripples. Check that the three ridges keep turning when the ripple amplitude is zero.
+
+This last prompt describes a variation on the exhibited work. The original uses a signed radial coordinate. When it becomes negative, the point crosses the origin and appears on the opposite ray. The positive radius in this exercise rules out that effect.
+
+Feel free to combine these approaches. You could describe a first draft in words, refine the composition with an image, then ask for the equations behind a movement you like.
 
 ### How a phrase becomes motion
 

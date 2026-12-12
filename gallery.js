@@ -65,3 +65,40 @@ viewer.addEventListener('touchend',e=>{
 items.forEach(a=>a.onclick=e=>{e.preventDefault();openWork(a)})
 const n=Number(location.hash.slice(6));const linked=items.find(el=>+el.dataset.index===n-1);if(location.hash.startsWith('#work-')&&linked)openWork(linked)
 })()
+
+// Keep the original 15 rotations and the inner radius fixed.
+// Two traveling waves gently flex the outer rim of the rosette.
+;(() => {
+  const petals = document.querySelectorAll('#header h1 svg ellipse')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let handle, last = 0, time = 0, visible = true
+  function tick(now) {
+    if (now - last >= 32) {
+      if (last) time += Math.min(now - last, 100) / 1000
+      last = now
+      const fade = Math.min(1, time / 1.2)
+      petals.forEach((petal, i) => {
+        const a = 2 * Math.PI * i / petals.length
+        const ripple = 1.65 * Math.sin(2 * a - 2.1 * time) + .65 * Math.sin(3 * a + 2.8 * time)
+        petal.setAttribute('rx', (49 + fade * ripple).toFixed(3))
+      })
+    }
+    handle = requestAnimationFrame(tick)
+  }
+  function sync() {
+    cancelAnimationFrame(handle)
+    last = 0
+    if (reduced.matches) {
+      petals.forEach(p => p.setAttribute('rx', '49'))
+      time = 0
+    } else if (visible && !document.hidden && !document.querySelector('dialog[open]')) {
+      handle = requestAnimationFrame(tick)
+    }
+  }
+  const watch = new MutationObserver(sync)
+  document.querySelectorAll('dialog').forEach(d => watch.observe(d, {attributes:true, attributeFilter:['open']}))
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }).observe(petals[0].ownerSVGElement)
+  reduced.addEventListener('change', sync)
+  document.addEventListener('visibilitychange', sync)
+  sync()
+})()

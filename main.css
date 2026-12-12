@@ -13,13 +13,3 @@ dialog{color:inherit;border:none;background:#111216}dialog::backdrop{background:
 @media(min-width:821px){#viewer section{align-items:flex-start}#viewer canvas{position:sticky;top:8dvh;align-self:flex-start;width:min(54vw,84dvh)}#viewer aside{margin:auto 0;width:min(370px,33vw)}#viewer.solo canvas{align-self:center;position:static;width:min(100vw,100dvh)}#viewer.solo section{align-items:center}aside h2{font-size:clamp(30px,3.5vw,60px)}aside p{margin:18px 0;line-height:1.6}}
 
 #main{margin-top:clamp(20px,2.4vw,42px)}
-@media (prefers-reduced-motion:no-preference){
- h1 svg ellipse{transform-origin:50% 50%;transform-box:view-box;animation:weave var(--cycle) ease-in-out var(--delay) infinite}
- body:has(dialog[open]) h1 svg ellipse{animation-play-state:paused}
-}
-@keyframes weave{
- 0%,100%{transform:rotate(var(--angle)) scale(1,1)}
- 26%{transform:rotate(calc(var(--angle) + 3deg)) scale(1.034,.94)}
- 51%{transform:rotate(calc(var(--angle) + 1deg)) scale(.975,1.055)}
- 77%{transform:rotate(calc(var(--angle) - 3deg)) scale(.955,.99)}
-}

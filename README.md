@@ -107,14 +107,73 @@ flowchart TD
   C --> F["math.js에서 해당 작품의 수식과 해설 읽기"]
 ```
 
-### 이 방식의 장점과 비용
+<a id="comparison-ko"></a>
 
-- **수정 범위를 좁힐 수 있습니다.** 형태와 움직임을 나눠 구현하면 원하는 부분만 바꾸기 쉽습니다. 여러 요소가 하나의 값에 연결돼 있다면 먼저 코드를 분리해야 합니다. [math.js](math.js)의 수식 해설은 별도로 작성하므로 수정한 코드와 일치하는지도 확인해야 합니다.
-- **수정 전후를 같은 조건에서 비교할 수 있습니다.** Git에 이전 버전을 남겨 두고 두 버전의 3초 장면을 나란히 볼 수 있습니다. `render()`는 매번 공통 난수 생성기를 같은 값으로 초기화합니다. 난수를 뽑는 순서가 같으면 같은 배치를 재현할 수 있지만, 기기마다 픽셀까지 일치한다고 보장할 수는 없습니다.
-- **재생 길이를 미리 정할 필요가 없습니다.** 한 작품을 계속 보고 싶다면 프로그램이 다음 장면을 계속 그립니다. 슬라이드 쇼의 15초는 작품이 바뀌는 간격입니다. 짧은 영상으로 저장해 이음새 없이 반복하려면 배경까지 포함해 움직임의 주기를 맞춰야 합니다.
-- **정적 웹 호스팅으로 전시할 수 있습니다.** 제작 중에는 AI 도구 이용료가 들 수 있지만, 감상할 때는 AI 사용료가 발생하지 않습니다. 미리 만든 영상도 정적 파일로 배포할 수 있습니다. 이 전시에서는 서버가 파일을 전송하고, 그림을 그리는 연산은 관람자의 기기가 맡습니다. Dandelion은 매 프레임 330개 다발에 32가닥씩, 총 10,560가닥을 그립니다. 그래서 목록에는 정지 이미지를 두고 선택한 작품만 실시간으로 그립니다. 그래도 기기에 따라 움직임의 부드러움과 배터리 소모가 달라집니다.
+### AI에 영상 대신 코드를 요청하면 무엇을 얻고, 어떤 비용이 더 들까?
 
-빛이 해파리의 반투명한 몸을 통과하는 장면처럼 복잡한 질감을 탐색할 때는 영상 생성 모델로 여러 시안을 보는 편이 더 수월할 수 있습니다. 반면 “몸통의 박자는 그대로 두고 촉수 끝의 움직임만 줄이자”처럼 **어떤 움직임을 얼마나 바꿀지**가 중요할 때는 코드로 표현한 규칙이 유용합니다.
+같은 민들레 장면을 두 가지 방법으로 만든다고 가정해 봅시다. 한쪽에서는 **AI 영상 생성 모델로 클립을 만든 뒤** 필요한 부분을 편집해 완성된 영상을 재생합니다. 다른 쪽에서는 이 전시처럼 **AI에 그림을 그리는 프로그램을 요청한 뒤** 코드를 수정하고 관람자의 브라우저에서 실행합니다.
+
+두 방식의 차이는 첫 시안이 나온 뒤에 특히 잘 드러납니다. **“지금 구도가 마음에 들어. 솜털 끝이 흔들리는 폭만 절반으로 줄이고, 이 장면을 5분 동안 계속 보고 싶어.”** 이때 각 방식에서 어떤 작업이 필요할까요?
+
+#### 영상 클립을 직접 생성할 때보다 유리한 점
+
+**1. 마음에 드는 부분을 유지하면서 움직임 하나만 정확히 바꿀 수 있습니다.**
+
+영상 편집기에서 재생 속도를 절반으로 낮추면 민들레 전체가 느려집니다. 솜털 끝이 좌우로 움직이는 거리는 그대로입니다. 그 거리만 줄이려면 도구에 따라 영역을 지정해 다시 생성하거나, 솜털의 움직임을 따로 편집해야 합니다. 다시 생성한 장면에서는 원래 마음에 들던 솜털의 모양과 배치까지 달라질 수 있습니다.
+
+[Dandelion](https://kisunyoon.github.io/living-math/#work-3)에서는 솜털이 휘는 폭을 정하는 계수만 6에서 3으로 바꾸면 됩니다. 다발의 배치와 민들레 전체가 기우는 속도는 그대로입니다. 이렇게 **원하는 움직임을 별도의 값으로 표현해 두면** 수정할 때마다 다른 부분을 다시 맞추는 수고가 줄어듭니다.
+
+**2. 여러 시안을 만들 때 한 가지 차이만 두고 비교할 수 있습니다.**
+
+생성한 클립 두 편도 같은 시점에서 비교할 수 있습니다. 다만 두 번째 클립에서 조명과 구도까지 바뀌었다면 어느 변화 때문에 더 자연스러워 보이는지 판단하기 어렵습니다.
+
+이 전시에서는 솜털의 휘어짐을 정하는 값을 6, 4, 3으로 바꿔 가며 각 버전의 1초, 3초, 5초 장면을 비교할 수 있습니다. [art.js](art.js)의 `render()`는 매 프레임 난수 생성기를 같은 초기값으로 되돌립니다. 난수를 사용하는 순서까지 유지하면 각 솜털의 길이처럼 무작위로 정한 특징도 그대로 남습니다. Git에는 어떤 값을 바꿨는지 기록할 수 있습니다.
+
+**3. 한 번 만든 움직임으로 더 긴 장면과 여러 버전을 만들 수 있습니다.**
+
+8초짜리 클립을 5분 동안 재생하려면 같은 구간을 반복하거나, 뒤에 이어질 영상을 추가로 만들거나, 재생 속도를 조정해야 합니다. 이 전시의 프로그램은 8초가 지나도 계속 흐르는 시간을 수식에 넣어 다음 장면을 그립니다. 따라서 5분 분량의 영상을 미리 생성해 둘 필요가 없습니다. 슬라이드 쇼의 15초는 다음 작품으로 넘어가는 간격입니다.
+
+색상이나 진폭을 바꾼 버전도 기존 코드에서 만들 수 있습니다. 제작자가 직접 값을 바꾸면 시안마다 영상 생성 모델을 다시 호출할 필요가 없어, **유료 재생성 횟수를 줄일 여지**가 있습니다. 같은 클립에 색 보정만 하는 정도라면 일반 영상 편집기로도 충분합니다.
+
+#### 영상 클립을 직접 생성할 때보다 더 드는 비용과 주의사항
+
+여기서 비용에는 도구 이용료 외에도 제작자가 들이는 시간, 오류를 찾아 고치는 노력, 관람자 기기의 연산량과 배터리 소모가 포함됩니다.
+
+**1. 첫 시안을 만들 때 형태와 움직임을 규칙으로 옮기는 작업이 추가됩니다.**
+
+영상 생성 모델에 “빛이 반투명한 해파리를 통과하는 장면”을 요청하면 결과를 보며 원하는 질감을 고를 수 있습니다. 코드로 같은 효과를 내려면 빛이 번지는 범위, 겹친 선의 밝기, 몸통의 투명도를 어떻게 계산할지 정해야 합니다. AI가 코드를 작성해도 제작자는 결과를 보고 어색한 부분을 찾아 다시 조정해야 합니다. 짧은 실사풍 장면 한 편이 목적이라면 이 과정이 영상 생성과 편집보다 오래 걸릴 수 있습니다.
+
+**2. 부분 수정이 가능하도록 코드를 설계하고 검증해야 합니다.**
+
+AI가 모든 움직임에 같은 속도 값을 썼다면 솜털만 느리게 해 달라는 요청에 줄기까지 느려질 수 있습니다. 이때는 먼저 두 움직임을 제어하는 값을 분리해야 합니다. 입자 수를 바꿔 난수를 뽑는 순서가 달라지면 기존 입자의 배치도 바뀔 수 있습니다.
+
+수정을 요청할 때는 **바꿀 것과 유지할 것을 함께 지정**하세요. 수정 전후의 정지 화면뿐 아니라 몇 초간의 움직임도 비교하세요. 이 전시처럼 수식을 함께 공개한다면 [math.js](math.js)의 해설과 실제 계산이 일치하는지도 확인해야 합니다.
+
+**3. 재생 성능을 관람자의 기기에서 확인해야 합니다.**
+
+완성된 영상은 기기에서 압축을 풀어 재생합니다. 이 전시에서는 브라우저가 매 프레임 도형의 위치를 계산하고 직접 그립니다. Dandelion 한 작품만 해도 330개 다발에 32가닥씩 총 10,560가닥을 그립니다. 기기에 따라 미리 인코딩한 영상보다 움직임이 끊기거나 배터리가 더 빨리 소모될 수 있습니다.
+
+그래서 목록에는 정지 이미지를 사용하고 선택한 작품만 그립니다. [gallery.js](gallery.js)는 캔버스 한 변을 최대 1,350픽셀로 제한합니다. 실제 배포 전에는 휴대폰에서도 같은 장면을 영상과 코드로 각각 재생해 보세요. 선을 줄여야 한다면 재생이 더 부드러워졌는지, 원래의 섬세한 질감이 유지되는지도 확인하세요.
+
+**4. 납품할 파일이 MP4라면 렌더링과 인코딩이 추가됩니다.**
+
+영상 생성 도구에서 원하는 규격의 파일을 바로 받을 수 있다면 그 파일로 편집을 시작할 수 있습니다. 이 전시의 코드는 브라우저 화면에 그림을 그리므로 MP4가 필요하면 각 시점의 그림을 따로 계산해 영상으로 묶어야 합니다. 예를 들어 초당 30프레임으로 8초를 만들면 240장을 그려야 합니다.
+
+두 방식 모두 이음새 없는 반복 영상이 필요하면 끝과 시작이 자연스럽게 이어지는지 확인해야 합니다. 코드로 만들 때는 주인공의 움직임이 8초마다 돌아와도 배경의 별은 다른 주기로 움직일 수 있습니다. 이때는 배경까지 주기를 맞추거나 고정해야 합니다.
+
+#### 실제로 어느 쪽이 더 저렴할까?
+
+**두 방식 모두 완성된 파일을 정적 웹사이트에 올릴 수 있고, 관람할 때마다 AI를 호출할 필요도 없습니다.** 파일 전송 비용은 양쪽 모두에 생길 수 있습니다. 이 전시에서는 두 방식의 총비용이나 전력 소모를 같은 조건에서 측정하지 않았습니다.
+
+비용을 비교하려면 같은 길이와 화질의 결과물을 기준으로 아래 항목을 기록해 보세요.
+
+| 비교 항목 | AI로 영상 클립 생성 | AI로 애니메이션 코드 작성 |
+|---|---|---|
+| 제작 중 지출 | 채택하지 않은 시안까지 포함한 생성·연장 비용 | AI 코딩 도구 이용료와 필요한 경우 영상 출력에 쓴 연산 비용 |
+| 제작 시간 | 시안 선별, 부분 재생성, 편집과 장면 연결 | 규칙 설계, 코드 수정, 오류 확인, 기기별 테스트 |
+| 웹에서 감상할 때 | 영상 전송량과 재생 중 기기 부하 | 코드와 이미지 전송량, 실시간 계산과 그리기에 드는 기기 부하 |
+
+**한 번 쓸 짧은 장면**이라면 원하는 첫 결과를 얼마나 빨리 얻는지가 중요합니다. **같은 장면을 오래 전시하거나 움직임을 여러 차례 정밀하게 수정할 계획**이라면, 처음에 규칙을 만드는 데 든 시간을 이후 수정에서 얼마나 절약할 수 있는지가 판단 기준입니다.
 
 ### 실제 수정 사례 · 골격의 움직임을 유지하며 원의 크기만 바꾸기
 
@@ -434,14 +493,73 @@ flowchart TD
   C --> F["Read the equation and notes from math.js"]
 ```
 
-### Benefits and trade-offs
+<a id="comparison-en"></a>
 
-- **Precise edits.** When the code separates shape from motion, you can change one detail at a time. If several features share a control, you may need to separate them first. The equations in [math.js](math.js) are written separately, so check that they still describe the revised code.
-- **Repeatable comparisons.** Keep the earlier version in Git and compare both versions three seconds into the animation. Each call to `render()` resets the shared random number generator to the same seed. Drawing random values in the same order lets you reproduce the layout, though individual pixels can vary across devices.
-- **Open-ended viewing.** The program can keep drawing for as long as you watch. The 15-second slideshow interval controls when the viewer moves to the next work. For a seamless video loop, you need to coordinate the cycles of all moving elements, including the background.
-- **Static hosting.** AI tools may cost money during production, but viewing a work incurs no AI fees. A prerecorded video can also use static hosting. In this gallery, the server delivers the files. The viewer’s device does the drawing. Dandelion draws 330 tufts of 32 hairs each, or 10,560 hairs per frame. To limit that workload, the grid uses still previews and only the selected work animates on the canvas. Smoothness and battery use still vary by device.
+### What do you gain by asking AI for code instead of a video, and what does it cost?
 
-For a shot of light passing through the translucent bell of a jellyfish, a video generation model may make it easier to explore several treatments of light and texture. Code is especially useful when you care about **which movement changes and by how much**, as in “Keep the rhythm of the bell and reduce the sway of the tentacle tips.”
+Imagine making the same dandelion scene two ways. In one workflow, you **generate a clip with a video model**, edit it, and play the finished video. In the other, you **ask a coding assistant for a program that draws the scene**, revise the code, and run it in the viewer’s browser, as this gallery does.
+
+The difference becomes clear after the first draft. **“I like the composition. Could you halve the sway of the hair tips and let me watch this scene for five minutes?”** What would each workflow involve?
+
+#### Where code has an advantage over generating a clip
+
+**1. You can change one movement precisely while preserving the rest of the scene.**
+
+Playing a clip at half speed slows down the whole dandelion. The tips still travel just as far from side to side. To shorten that distance, you might regenerate a selected region or edit the motion of the hairs separately, depending on the tool. Regeneration can also change the shapes and arrangement you wanted to keep.
+
+In [Dandelion](https://kisunyoon.github.io/living-math/#work-3), changing the coefficient for hair bending from 6 to 3 does the job. The tufts keep their arrangement and the seed head sways at the same speed. **Giving a movement its own control** saves you the work of restoring other details after an edit.
+
+**2. You can isolate one difference across several drafts.**
+
+You can compare two generated clips at the same timestamp. If the lighting and composition also changed in the second clip, though, it can be hard to tell which change made the motion look more natural.
+
+In this gallery, you can try bending amplitudes of 6, 4, and 3 and compare each version at 1, 3, and 5 seconds. The `render()` function in [art.js](art.js) resets the random number generator to the same seed for each frame. As long as the program draws random numbers in the same order, details such as the length of each hair stay consistent. Git can record exactly which values changed.
+
+**3. You can reuse the motion for longer scenes and new variations.**
+
+To fill five minutes with an eight-second clip, you could repeat it, create additional footage, or adjust the playback speed. In this gallery, the program keeps evaluating the equations as time advances beyond eight seconds. You can watch for five minutes without generating five minutes of footage in advance. The 15-second slideshow interval simply controls when the viewer advances to the next work.
+
+You can also reuse the code to try different colors or amplitudes. Editing those values yourself can **reduce the number of paid generation runs**. For a simple color correction, a conventional video editor may already do everything you need.
+
+#### Additional costs and checks when you choose code
+
+Costs include the time you spend designing and debugging the work, as well as tool fees, computation on the viewer’s device, and battery use.
+
+**1. The first draft requires translating visual effects into rules.**
+
+You can ask a video model for light passing through a translucent jellyfish and choose a take with the texture you like. To create that effect in code, someone has to specify how far the glow spreads, how bright overlapping lines become, and how transparent the bell should be. Even if AI writes the code, you still need to spot and refine awkward effects. For a single short, photorealistic shot, this can take longer than generating and editing a clip.
+
+**2. Independent controls take work to design and verify.**
+
+If the generated code uses a single speed setting for every movement, slowing the hairs may slow the stem as well. You first need to separate those controls. Changing the particle count can also shift the sequence of random draws and rearrange existing particles.
+
+When asking for an edit, **specify both what should change and what should stay fixed**. Compare still frames and watch several seconds of motion in both versions. If you publish equations alongside the work, as this gallery does, check that the notes in [math.js](math.js) still match the calculation.
+
+**3. You need to test playback on the devices your audience uses.**
+
+A device decodes a finished video for playback. In this gallery, the browser calculates the geometry and draws it every frame. Dandelion alone has 330 tufts of 32 hairs each, or 10,560 hairs per frame. On some devices, drawing them live can result in less fluid motion or faster battery drain than playing an encoded video.
+
+The gallery uses still previews in the grid and draws only the selected work. [gallery.js](gallery.js) caps each side of the canvas at 1,350 pixels. Before publishing, compare the live scene with an encoded version on a phone. If you reduce the line count to improve performance, check how much fine detail survives.
+
+**4. Delivering an MP4 adds a rendering and encoding step.**
+
+If a video tool supplies a clip in the format you need, you can take it straight into an editor. This program draws to a browser canvas. To deliver an MP4, you need to render individual frames and encode them. An eight-second clip at 30 frames per second requires 240 frames.
+
+Both workflows require checking the transition from the end back to the beginning for a seamless loop. In code, the subject may return to its starting pose every eight seconds while the background stars follow different cycles. You may need to synchronize those cycles or hold the background still.
+
+#### Which approach costs less?
+
+**Both a finished video and this gallery can use static hosting, and neither requires an AI call each time someone watches.** Both can incur data transfer charges. We have not measured total cost or power consumption under matched conditions for this exhibition.
+
+For a practical comparison, keep the target duration and visual quality the same and record the following.
+
+| What to track | AI-generated clip | AI-assisted animation code |
+|---|---|---|
+| Production expenses | Generation and extension charges, including discarded takes | Coding assistant fees and any compute charges for rendering a video |
+| Production time | Reviewing takes, regenerating regions, editing, and joining shots | Designing rules, revising code, debugging, and testing on different devices |
+| Web playback | Video data transferred and device workload during playback | Code and image data transferred, plus the cost of calculating and drawing frames live |
+
+For **a short, one-off shot**, the deciding factor may be how quickly you get a usable take. For **a long-running installation or a scene you expect to revise precisely and often**, weigh the time spent building the controls against the time they save on later revisions.
 
 ### A real edit · Change only the rings
 

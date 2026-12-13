@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colloidal Gel · The 60 μm cube</title>
+<style>
+__STYLE__
+body{background:radial-gradient(ellipse at 26% 20%,#102735 0%,#08141e 42%,#060d14 80%);color:#f2eee4}
+#shell{width:min(1250px,94vw);margin:auto;padding:22px 0 60px}
+.top,.lined{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top{border-bottom:1px solid #ffffff24;padding-bottom:17px}
+.top span{color:#f5d8a4;font:21px Georgia}
+main{width:100%;min-height:0;grid-template-columns:minmax(0,1fr) 354px;gap:4%;padding:32px 0;align-items:center}
+figure{width:min(100%,83vh);position:relative}canvas{box-shadow:none;background:radial-gradient(ellipse,#17344666,transparent 68%)}canvas:active{cursor:grabbing}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#a0bacc}
+h1{font-size:clamp(34px,4.2vw,58px)}h2{font:normal 28px Georgia;margin:8px 0 14px}
+p{line-height:1.5;margin:9px 0}header{margin-bottom:16px;padding-bottom:15px}
+select{width:100%;font:15px system-ui;background:#102330;color:#ffddaa;border:1px solid #3f5866;padding:12px 10px;border-radius:7px;margin:7px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:16px 0 24px}
+.stats b{font:25px Georgia;display:block;color:#e6f4f5}
+#state{font-size:14px;color:#f6cb86;min-height:24px}
+button{padding:7px 13px;min-height:40px}nav{flex-wrap:wrap;gap:6px;margin:9px 0 18px}
+#orbit[aria-pressed=true]{color:#8aebdf;border-color:#4a9997}
+.bar{background:linear-gradient(90deg,#487cb7,#49ccd8,#a6eee1,#fdcd80,#ff7045)}
+section{padding:25px 0;border-top:1px solid #ffffff2b}
+section p,details p{max-width:92ch}a{color:#9ce1ed}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:15px 0}
+.chart{min-width:0;background:#0d202c;border:1px solid #273d48;border-radius:10px;padding:14px}
+svg{width:100%;display:block}svg text{fill:#b9cbd3;font:11px monospace}
+.roll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font:13px/1.6 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #22323e;padding:8px 11px}
+th{font-weight:normal;color:#8fc4cc}tr.active{background:#183340;color:#ffda99}
+tbody tr{cursor:pointer}tbody tr:hover{background:#234150}
+td button,td button:first-child{border:none;background:none;color:#fae0b1;min-width:0;padding:0;min-height:28px;font:inherit}
+summary{font-size:16px;color:#eec68b}details p{font-size:15px}
+@media(max-width:820px){main{padding:16px 0}figure,aside{width:min(94vw,570px)}.charts{grid-template-columns:1fr}figcaption{font-size:11px}.top span{font-size:17px}.top small{font-size:9px}.stats{margin:8px 0}h1{font-size:40px}}
+</style></head>
+<body><div id="shell"><div class="top"><span>Living <i>Mathematics</i></span><small>Research study &nbsp; / &nbsp; 01</small></div>
+<main><figure><canvas id="film" width="1024" height="1024" aria-label="Drag to rotate a cube of 13,213 colloidal particles"></canvas>
+<figcaption><span>Drag to rotate · 60 μm per edge</span><span>13,213 spheres · ⌀ 1.12 μm</span></figcaption></figure>
+<aside><header><small>Colloidal gel &nbsp; / &nbsp; φ = 4.5%</small><h1>The 60 μm cube</h1><em>When do clusters connect?</em></header>
+<label for="run">Range δ/d · Depth ε/kBT · Seed</label><select id="run"></select>
+<div class="row"><label for="seek">MC sweep</label><output id="clock"></output></div>
+<input id="seek" type="range" min="0" max="40" step="1" value="0">
+<div id="state" aria-live="off"></div>
+<div class="stats"><div><small>Largest cluster</small><b id="mass"></b></div><div><small>Fraction of N</small><b id="frac"></b></div><div><small>Well width</small><b id="width"></b></div><div><small>Reduced B₂*</small><b id="virial"></b></div></div>
+<nav><button id="play">Pause</button><button id="reset">Restart</button><button id="orbit">Orbit</button><button id="home">View ↺</button></nav>
+<div class="row"><label for="slice">Central slice</label><output id="amount">100%</output></div><input id="slice" type="range" min="2" max="100" value="100">
+<label style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><input style="width:auto" id="exact" type="checkbox">Show sampled frames only</label><div class="bar"></div><div class="lined"><small>Single particle</small><small>Cluster ≥ 1,025</small></div>
+<p>Color shows cluster size on a logarithmic scale. The slice only changes visibility. The camera continues orbiting after the last sample. Counts use the full cube.</p>
+</aside></main>
+<section><small>01 &nbsp; / &nbsp; Selected trajectory</small><h2>Connectivity and motion</h2>
+<div class="charts"><div class="chart"><small>Largest cluster · % of N</small><svg id="grow" viewBox="0 0 330 192"></svg></div>
+<div class="chart"><small>Late MSD / d² · log–log</small><svg id="motion" viewBox="0 0 330 192"></svg></div>
+<div class="chart"><small>S(q) · first ten shells</small><svg id="sq" viewBox="0 0 330 192"></svg></div></div>
+<p id="reading"></p><p>Gold traces show the selected run. The structure plot compares the final state with the initial state in blue. The mobility plot uses the second half of the run. A continuing rise gives no clear evidence for a displacement plateau.</p></section>
+<section><small>02 &nbsp; / &nbsp; Parameter scan</small><h2>Which networks span the cube?</h2>
+<p><b>Finding.</b> At 5.9% range and 7 kBT, all three seeds produced a network spanning at least one axis in each of the final 31 snapshots under both tests. The largest final cluster held 73–88% of the particles. The late MSD kept growing, even for particles consistently in the largest cluster. Dynamic arrest remains unconfirmed.</p><p>Select any row to replay it. Compare runs at equal sweep counts. <b>Faces</b> counts snapshots connecting opposite walls at 1.16d without periodic links. <b>Wrap</b> counts snapshots with a winding path through periodic boundaries using the well cutoff. Each run has 121 measurements.</p>
+<div class="roll"><table><thead><tr><th>δ/d</th><th>ε/kBT</th><th>Seed</th><th>Sweeps</th><th>B₂*</th><th>Final Nₘₐₓ</th><th>Final %</th><th>Faces</th><th>Wrap</th><th>View</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><small>03 &nbsp; / &nbsp; Methods</small><h2>From experiment to simulation</h2>
+<p>Peter J. Lu, Harvard professor David A. Weitz and colleagues observed growing density fluctuations and eventual arrest in an attractive colloid. Their reference sample was fluid at 3.20 mg/mL and a gel at 3.31 mg/mL of polymer. The cube here represents the confocal imaging volume, with periodic boundaries replacing its surroundings.</p>
+<p><a href="https://www.nature.com/articles/nature06931" target="_blank" rel="noopener">Lu et al. · Gelation of particles with short-range attraction · Nature 453, 499–503 (2008) ↗</a></p>
+<details><summary>Model notes · Mapping the attraction</summary>
+<p>Identical hard spheres have a square well of depth ε extending from d to d + δ. We approximate δ/d by the experimental polymer-to-colloid size ratios 0.059 and 0.018. These are effective ranges. The measured polymer concentration does not uniquely fix the well depth. The paper used several potentials, including a square well of width 0.02d.</p>
+<p>B₂* = 1 − [(1 + δ/d)³ − 1][exp(ε/kBT) − 1]. The 0.059 run at 2.650627 matches the reported fluid B₂* ≈ −1.47. The 0.018 run at 3.827058 is a theoretical matched-B₂* comparison. At both 0.02d and 0.059d the next depth above the fluid reference tests the assumption that ε scales with 3.31/3.20. This extrapolation has no independent calibration. The stronger wells explore model sensitivity and carry no experimental concentration label.</p></details>
+<details><summary>Dynamics, sampling and limitations</summary>
+<p>Random nonoverlapping initial positions are quenched into a square well. Each sweep links in-well pairs with probability 1 − exp(−ε/kBT) and proposes a rigid translation per linked component. Hard overlaps reject the move. This is auxiliary-bond Monte Carlo. It has no calibrated physical clock, hydrodynamic coupling or explicit polymer.</p>
+<p>The 0.02d trials use the paper’s square-well width. The player shows 41 sampled configurations over 22.5 seconds at the nominal playback rate. It interpolates positions along the shortest periodic displacement for display only. Measurements use the original coordinates. A stopped movie cannot establish arrest. Persistent spanning, stationary structure and independent relaxation measurements are needed before identifying a gel. A single seed cannot locate a phase boundary.</p>
+<p>The cluster graph uses all geometric contacts within d + δ, even for the zero-depth control. Face contact requires a center within d/2 of a wall. The late mean-squared displacement uses unwrapped trajectories with center-of-mass drift removed. S(q) uses a 48³ grid with cloud-in-cell correction. Finite volume limits the accessible wavelengths.</p></details>
+</section></div>
+<script id="records" type="application/json">__DATA__</script>
+<script>__JS__</script></body></html>

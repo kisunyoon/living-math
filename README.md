@@ -1,5 +1,7 @@
 # Living Mathematics
 
+[Colloidal Gel · C++ 시뮬레이션 및 재현 방법 / Source & reproduction](simulations/colloidal-gel/) · [gel.cpp](simulations/colloidal-gel/gel.cpp) · [17 runs](simulations/colloidal-gel/summary.csv)
+
 [갤러리 열기](https://kisunyoon.github.io/living-math/) · [한국어](#ko) · [English](#en) · [제작 실습](#lab-ko) · [Hands-on tutorial](#lab-en)
 
 [![민들레 홀씨 · Dandelion](2.jpg)](https://kisunyoon.github.io/living-math/#work-3) | [![구면조화함수 · Spherical Harmonics](9.jpg)](https://kisunyoon.github.io/living-math/#work-10) | [![방산충 · Radiolaria](10.jpg)](https://kisunyoon.github.io/living-math/#work-11)

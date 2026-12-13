@@ -1,0 +1,7 @@
+/gel
+/runs/*.bin
+/smooth/*.txt
+/Gel-*.html
+/frame29.jpg
+__pycache__/
+.venv/

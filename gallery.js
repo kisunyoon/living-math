@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),items=[...document.querySelectorAll('.thumb')],viewer=$('#viewer'),cv=$('canvas'),ctx=cv.getContext('2d')
+const $=s=>document.querySelector(s),items=[...document.querySelectorAll('.thumb[data-index]')],viewer=$('#viewer'),cv=$('canvas'),ctx=cv.getContext('2d')
 let list=items.slice(),current=0,playing=true,auto=false,elapsed=0,clock=1,last=0,raf,origin
 function resize(){
  if(!viewer.open)return

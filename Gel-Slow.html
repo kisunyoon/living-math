@@ -46,7 +46,7 @@ const size=innerWidth<=820?640:800
 canvas.width=canvas.height=size
 core.setup(size)
 const im=new ImageData(new Uint8ClampedArray(core.memory.buffer,core.output(),size*size*4),size,size)
-let yaw=0,pitch=0,frame=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let yaw=0,pitch=0,frame=0,playing=false
 let cameraTime=0, orbit=playing, last=performance.now(), elapsed=0
 function view(t){
  // Independent azimuth and elevation periods keep successive tours distinct.
@@ -104,5 +104,14 @@ let drag
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
 canvas.onpointermove=e=>{if(!drag)return;const scale=4/canvas.clientWidth;yaw=drag[2]+scale*(e.clientX-drag[0]);pitch=drag[3]-scale*(e.clientY-drag[1]);draw(frame)}
 canvas.onlostpointercapture=()=>drag=null
-orbit=true;draw(0);update();requestAnimationFrame(run)
+if ('scrollRestoration' in history) history.scrollRestoration='manual'
+window.addEventListener('load',()=>{
+ requestAnimationFrame(now=>{
+  slice.value=100
+  drag=null
+  last=now
+  get('reset').onclick()
+  requestAnimationFrame(run)
+ })
+},{once:true})
 </script></html>

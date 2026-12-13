@@ -47,5 +47,17 @@ const mathNotes = {
     "Nₙ = 32 × 2ⁿ\nLₙ = L₀(0.73)ⁿ\nn = 0, 1, …, 6",
     "Nₙ counts branches at generation n. Each daughter spans 73% of its parent’s end-to-end distance. Six rounds of branching give 2,048 terminal tips. L₀ varies between stems. Lₙ measures the chord, not the arc length.",
     "Each starting branch has its own initial span L₀ and pulse phase. The phase is passed to all its descendants. A flash takes the same time to cross each generation, even though the spans shrink. This timing illustrates recursion. It does not model nerve conduction."
+  ],
+  15: [
+    "Ornstein–Uhlenbeck fluctuations",
+    "dXₜ = θ(μ − Xₜ) dt + σ dWₜ\nθ = 1.7,  μ = 0,  σ = 0.62",
+    "Each of the 2,640 particles has two independent sources of angular motion. X is one fluctuating angular velocity, W is a standard Brownian motion, and θ sets the rate of return to the mean μ. The parameter σ controls the strength of the noise.",
+    "At 30 steps per second, each component uses the exact Gaussian transition of the Ornstein–Uhlenbeck process. The drawing adds a latitude-dependent drift and attraction toward 24 moving centers, then normalizes each position to the unit sphere. Particles share these currents but have independent noise. The model applies to the velocity fluctuations, not to the projected positions. Overlapping trails add light and fade over time. The ensemble illustrates stochastic motion. It does not estimate an asset price."
+  ],
+  16: [
+    "Gray–Scott reaction and diffusion",
+    "∂u/∂τ = Dᵤ Δu − uv² + F(1 − u)\n∂v/∂τ = Dᵥ Δv + uv² − (F + k)v",
+    "Two concentrations, u and v, spread at different rates. The reaction consumes u and produces v. The feed F replenishes u, while F + k controls the loss of v. Bright ridges trace changes in v.",
+    "Six connected 130 × 130 grids cover the sphere. Δ is a four-neighbor graph Laplacian with neighbors across face boundaries, an approximation that omits spherical metric corrections. The explicit Euler update uses Dᵤ = 0.16, Dᵥ = 0.08 and one model time unit per step, with 55 steps per animation second. At step τ, F = 0.034 + 0.005 sin(0.003τ) and k = 0.0605 + 0.0026 sin(0.0047τ). A small patch is reseeded every 48 steps after the initial growth period. The rotation is a separate visual effect."
   ]
 }

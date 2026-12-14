@@ -251,8 +251,32 @@ sequenceSlider.oninput=()=>{
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};
 $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').setAttribute('aria-pressed',orbit);};
+function enableTrackpadZoom(canvas, getZoom, setZoom, hasTouchPoints) {
+  let startZoom = null;
+  const apply = value => setZoom(Math.max(1, Math.min(24, value)));
+  canvas.addEventListener('wheel', event => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    if (startZoom !== null || hasTouchPoints()) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    apply(getZoom() * Math.exp(-event.deltaY * unit * 0.01));
+  }, {passive:false});
+  canvas.addEventListener('gesturestart', event => {
+    event.preventDefault();
+    startZoom = getZoom();
+  }, {passive:false});
+  canvas.addEventListener('gesturechange', event => {
+    event.preventDefault();
+    if (startZoom !== null && !hasTouchPoints() && event.scale > 0) apply(startZoom * event.scale);
+  }, {passive:false});
+  canvas.addEventListener('gestureend', event => {
+    event.preventDefault();
+    startZoom = null;
+  }, {passive:false});
+}
 for(const {canvas} of panels){
   const points=new Map();
+  enableTrackpadZoom(canvas, () => camera.zoom, value => { camera.zoom=value; draw() }, () => points.size >= 2);
   let gesture=null;
   function distance(){
     const [a,b]=points.values();

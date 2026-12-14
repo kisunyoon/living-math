@@ -278,6 +278,30 @@ el('seek').oninput=e=>{time=msec*e.target.value/segments;go=false;sync()}
 el('slice').oninput=e=>{section=e.target.value/100;el('amount').textContent=e.target.value+'%';dirty=true}
 const pointers=new Map()
 let zoom=1, pinch
+function enableTrackpadZoom(canvas, getZoom, setZoom, hasTouchPoints) {
+  let startZoom = null;
+  const apply = value => setZoom(Math.max(1, Math.min(24, value)));
+  canvas.addEventListener('wheel', event => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    if (startZoom !== null || hasTouchPoints()) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    apply(getZoom() * Math.exp(-event.deltaY * unit * 0.01));
+  }, {passive:false});
+  canvas.addEventListener('gesturestart', event => {
+    event.preventDefault();
+    startZoom = getZoom();
+  }, {passive:false});
+  canvas.addEventListener('gesturechange', event => {
+    event.preventDefault();
+    if (startZoom !== null && !hasTouchPoints() && event.scale > 0) apply(startZoom * event.scale);
+  }, {passive:false});
+  canvas.addEventListener('gestureend', event => {
+    event.preventDefault();
+    startZoom = null;
+  }, {passive:false});
+}
+enableTrackpadZoom(cv, () => zoom, value => { zoom=value; dirty=true }, () => pointers.size >= 2)
 function span(){
  const [a,b]=pointers.values()
  return Math.hypot(a.x-b.x,a.y-b.y)

@@ -168,8 +168,16 @@ async function select(){
       experiment=base.groups.experiment;
       group=mode==='ka'?(await data('ka'))[$('#temp').value]:base.groups.bd;
     }
+    const weeks=await data('weeks');
     if(id!==generation)return;
-    scenes=[experiment,group].map(g=>decode(g.scenes[origin]));
+    $('#fieldCutoff').textContent=weeks.stats.field.threshold.toFixed(3);
+    const keys=[full?'field':'experiment',full?'full_bd':mode==='ka'?$('#temp').value:'bd'];
+    scenes=[experiment,group].map((g,i)=>{
+      const track=decode(g.scenes[origin]);
+      const cluster=weeks.scenes[keys[i]][origin];
+      if(track.time!==cluster.time || track.labels.length!==cluster.labels.length)throw Error('Incompatible cluster data');
+      return {...track,labels:cluster.labels,edges:cluster.edges};
+    });
     half=mode==='field'?[14.5,14,2.2]:[5,5,1.5];
     $('#modelName').textContent=mode==='ka'?'Binary Lennard–Jones · T = '+group.temperature:full?'Brownian dynamics · full field':'Brownian dynamics';
     scenes.forEach((s,i)=>{
@@ -180,8 +188,8 @@ async function select(){
       const {experiment:exp,simulation:sim}=group.summary;
       $('#status').textContent='Matched MSD · experiment '+exp.msd.toFixed(4)+' μm² · simulation '+sim.msd.toFixed(4)+' μm²';
       const cells=$('#fieldResults tbody').rows;
-      [exp,sim].forEach((result,i)=>{
-        const values=[result.windows,result.median,result.maximum,result.at86+' / '+result.windows];
+      keys.map(k=>weeks.stats[k]).forEach((result,i)=>{
+        const values=[result.windows,result.median,result.maximum,result.at15+' / '+result.windows];
         values.forEach((value,j)=>cells[i].cells[j+1].textContent=value);
       });
       $('#fieldResults').hidden=false;

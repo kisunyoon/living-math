@@ -1,4 +1,6 @@
 # Colloidal Glass
+
+The live gallery uses the [Weeks mobility analysis](weeks/README.md). The endpoint-based analysis below generates the base trajectories and records the earlier comparison.
 Weeks et al., Science 287, 627–631 (2000). https://doi.org/10.1126/science.287.5453.627 . Dataset t19603q, phi 0.562, 18 seconds per frame, diameter 2.36 micrometers. The published panel and public trajectory have different empirical thresholds. The gallery is an independent analysis of the public record.
 
 ## Reproduce

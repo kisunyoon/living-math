@@ -1,0 +1,58 @@
+{
+  "field": {
+    "threshold": 0.6146722699360142,
+    "windows": 31,
+    "median": 39.0,
+    "maximum": 99,
+    "at15": 31,
+    "weighted": 22.679715702717694
+  },
+  "experiment": {
+    "threshold": 0.6146722699360142,
+    "windows": 31,
+    "median": 3.0,
+    "maximum": 44,
+    "at15": 6,
+    "weighted": 6.694055302321058
+  },
+  "bd": {
+    "threshold": 0.35129308573248136,
+    "windows": 72,
+    "median": 3.0,
+    "maximum": 7,
+    "at15": 0,
+    "weighted": 1.579015184878188
+  },
+  "full_bd": {
+    "threshold": 0.324956792908243,
+    "windows": 72,
+    "median": 6.0,
+    "maximum": 13,
+    "at15": 0,
+    "weighted": 2.1739722931492267
+  },
+  "0.5495": {
+    "threshold": 0.12582176190881,
+    "windows": 72,
+    "median": 3.0,
+    "maximum": 8,
+    "at15": 0,
+    "weighted": 1.6720999574223987
+  },
+  "0.4795": {
+    "threshold": 0.1259606084263365,
+    "windows": 72,
+    "median": 3.0,
+    "maximum": 7,
+    "at15": 0,
+    "weighted": 1.6159760771322071
+  },
+  "0.451": {
+    "threshold": 0.12644867805239587,
+    "windows": 72,
+    "median": 3.0,
+    "maximum": 7,
+    "at15": 0,
+    "weighted": 1.6431860621522196
+  }
+}

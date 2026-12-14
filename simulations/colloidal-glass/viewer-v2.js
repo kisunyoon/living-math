@@ -152,14 +152,17 @@ function tick(now){
 }
 let maxZoom=4;
 async function select(){
-  const id=++generation, mode=$('#view').value, origin=Number($('#origin').value)-1;
+  const id=++generation, mode=$('#view').value;
   const aged=mode==='glass';
+  // Closest to the full-field median largest cluster among the three recorded scenes.
+  const origin=aged?1:2;
   const full=aged || mode==='field';
   maxZoom=full?12:4;
   camera.zoom=Math.min(camera.zoom,maxZoom);
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
   $('#tempLabel').hidden=mode!=='ka';
   $('#fieldResults').hidden=true;
+  $('#recordingWindow').hidden=true;
   try{
     let experiment,group,base,weeks;
     if(aged){
@@ -194,11 +197,17 @@ async function select(){
       if(track.time!==cluster.time || track.labels.length!==cluster.labels.length)throw Error('Incompatible cluster data');
       return {...track,labels:cluster.labels,edges:cluster.edges};
     });
+    const cadence=aged?120:18;
+    const first=scenes[0].time*cadence;
+    const end=first+(scenes[0].fraction.length-1)*cadence;
+    const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+    $('#recordingWindow').textContent='Experimental coordinates: '+fmt(first)+'–'+fmt(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
+    $('#recordingWindow').hidden=false;
     half=aged?group.summary.half:full?[14.5,14,2.2]:[5,5,1.5];
     $('#modelName').textContent=mode==='ka'?'Binary Lennard–Jones · T = '+group.temperature:full?'Brownian dynamics · full field':'Brownian dynamics';
     scenes.forEach((s,i)=>{
       const fast=s.labels.filter(Boolean).length,big=s.labels.filter(x=>x===1).length;
-      panels[i].output.textContent=(i?'Start step '+s.time:'Start '+((aged?120:18)*s.time).toLocaleString()+' s')+' · '+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
+      panels[i].output.textContent=(i?'Steps '+fmt(s.time)+'–'+fmt(s.time+(mode==='ka'?group.lag:s.fraction.length-1))+' · ':'')+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
     });
     if(full){
       const {experiment:exp,simulation:sim}=group.summary;
@@ -218,7 +227,7 @@ async function select(){
     time=0;running=true;last=performance.now();draw();
   }catch(e){if(id===generation)$('#status').textContent='Could not load trajectories. Reload to retry. '+e.message;}
 }
-for(const id of ['view','origin','temp'])$('#'+id).onchange=select;
+for(const id of ['view','temp'])$('#'+id).onchange=select;
 $('#play').onclick=()=>{if(!scenes.length)return;if(time===40)time=0;running=!running;last=performance.now();draw();};
 $('#slider').oninput=e=>{running=false;time=Number(e.target.value)/100;draw();};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};

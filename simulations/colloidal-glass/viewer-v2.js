@@ -55,7 +55,7 @@ let orbitPhase=0;
 const activePointers=new Set();
 let half=[5,5,1.5];
 const clamp=v=>Math.max(0,Math.min(1,v));
-function renderLayer(canvas,s,f,map,arrows,{orientation:m,zoom}) {
+function renderLayer(canvas,s,f,map,reveal,arrows,{orientation:m,zoom}) {
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   ctx.fillStyle='#0a1923';ctx.fillRect(0,0,w,h);
   const scale=Math.min(w,h)*.46*zoom/Math.hypot(...half);
@@ -83,8 +83,15 @@ function renderLayer(canvas,s,f,map,arrows,{orientation:m,zoom}) {
   const size=scale*.93;
   for(const p of list){
     const label=s.labels[p[3]];
-    ctx.globalAlpha=label?1:(map ? .17 : .42);
-    ctx.drawImage(sprites[label?1+(label-1)%(colors.length-1):0],p[0]-size/2,p[1]-size/2,size,size);
+    const x=p[0]-size/2,y=p[1]-size/2;
+    if(!label || reveal<1){
+      ctx.globalAlpha=map ? .17 : .42;
+      ctx.drawImage(sprites[0],x,y,size,size);
+    }
+    if(label && reveal>0){
+      ctx.globalAlpha=reveal;
+      ctx.drawImage(sprites[1+(label-1)%(colors.length-1)],x,y,size,size);
+    }
   }
   ctx.globalAlpha=1;
   if(map){
@@ -106,22 +113,23 @@ function renderLayer(canvas,s,f,map,arrows,{orientation:m,zoom}) {
   }
 }
 function draw(){
-  const mix=clamp((time-25)/2);
+  const reveal=clamp((time-24)/2);
+  const mix=clamp((time-27)/2);
   scenes.forEach((s,i)=>{
     const {canvas:c,layer}=panels[i],dpr=Math.min(devicePixelRatio,2);
     const w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
     if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,clamp(time-32),camera);
+    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,reveal,clamp(time-32),camera);
     if(mix>0&&mix<1){
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
-      renderLayer(layer,s,0,true,0,camera);
+      renderLayer(layer,s,0,true,1,0,camera);
       const ctx=c.getContext('2d');ctx.globalAlpha=mix;ctx.drawImage(layer,0,0);ctx.globalAlpha=1;
     }
   });
   $('#slider').value=Math.round(time*100);
   $('#clock').textContent=time.toFixed(1)+' / 40 s';
   $('#play').textContent=running?'Pause':time===40?'Restart':'Play';
-  for(const button of document.querySelectorAll('[data-at]'))button.setAttribute('aria-pressed',Number(button.dataset.at)===(time<26?0:time<32?28:34));
+  for(const button of document.querySelectorAll('[data-at]'))button.setAttribute('aria-pressed',Number(button.dataset.at)===(time<27?0:time<32?29:34));
 }
 function tick(now){
   const dt=last?Math.max(0,(now-last)/1000):0;

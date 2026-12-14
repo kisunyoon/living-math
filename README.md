@@ -1,5 +1,7 @@
 # Living Mathematics
 
+[Colloidal Glass · 실험 궤적과 브라운 동역학 비교 / Experiment and simulation](https://kisunyoon.github.io/living-math/Colloidal-Glass.html) · [C++ 모델, 분석 코드, 군집 통계 / Source and statistics](simulations/colloidal-glass/)
+
 [Colloidal Gel · C++ 시뮬레이션 및 재현 방법 / Source & reproduction](simulations/colloidal-gel/) · [gel.cpp](simulations/colloidal-gel/gel.cpp) · [17 runs](simulations/colloidal-gel/summary.csv)
 
 [갤러리 열기](https://kisunyoon.github.io/living-math/) · [한국어](#ko) · [English](#en) · [제작 실습](#lab-ko) · [Hands-on tutorial](#lab-en)

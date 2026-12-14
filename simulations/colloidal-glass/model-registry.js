@@ -13,8 +13,8 @@ const simulationModels = {
     tableLabel: 'Quasi-hard spheres',
     measurements: ['simulations/colloidal-glass/quasi-hard-spheres/windows.csv', 'Simulated window measurements'],
     reference: ['https://github.com/kisunyoon/living-math/tree/main/simulations/colloidal-glass/quasi-hard-spheres', 'Simulation code and diagnostics'],
-    fieldNote: 'Model trajectories use the measured observation dimensions and experimental sampling cadence. The 36 simulated windows span three independent preparations and three waiting-time groups.',
-    notes: 'Diameters vary by 5% around 2.36 μm. The periodic system uses steep repulsion, size-dependent Brownian diffusion and no solvent-mediated coupling. Both states share one clock fitted to liquid MSD at four lags. Glass mobility and all cluster statistics are predictions. The preparation produces disordered configurations; equivalence to an equilibrated liquid or a long-aged experimental glass requires further validation.',
+    fieldNote: 'Model trajectories use the measured observation dimensions and experimental sampling cadence. The 36 windows share three independent simulation runs.',
+    notes: 'Our Brownian model uses repelling spheres with mean diameter 2.36 μm and a diameter standard deviation of 5% of the mean. It omits hydrodynamic coupling between particles. We fit one time scale to the liquid’s drift-corrected mean squared displacement (MSD) at four lags and use it unchanged for the glass. At 1,008 s the model liquid MSD is 1.25 times the measured value. At 3,000 s the model glass MSD is 5.68 times the measured value. Both states yield smaller median largest clusters than the experiments. The glass therefore differs in both overall mobility and spatial clustering. The experimental glass was long aged; the simulated preparation ages have no established equivalence to its age.',
     async load({experimentId, readAsset}) {
       const run = await readAsset('quasi-hard-spheres/'+experimentId+'.dat');
       const {summary, scene} = run;

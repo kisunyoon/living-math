@@ -88,7 +88,7 @@ function draw(){
  const f=frame/substeps,i=Math.min(segments-1,Math.floor(frame)),s=frame-i
  if(i!==prev){unpack(Math.floor(i/substeps),i%substeps);prev=i}
  let th=yaw-.54+turn,ph=tilt+elevation(turn/.000056),c=Math.cos(th),h=Math.sin(th),d=Math.cos(ph),l=Math.sin(ph)
- let W=cv.width,K=W*.552,r=K/L
+ let W=cv.width,K=W*.552*zoom,r=K/L
  g.clearRect(0,0,W,W)
  let corners=[]
  for(let j=0;j<8;j++){
@@ -147,7 +147,7 @@ function sync(){
  el('play').textContent=go?'Pause':'Play';el('orbit').setAttribute('aria-pressed',String(orbit));el('orbit').textContent=orbit?'Orbit on':'Orbit off';dirty=true
 }
 function restart(){
- time=turn=yaw=tilt=0;prev=-1;section=1;el('slice').value=100;el('amount').textContent='100%';go=orbit=true;last=undefined;sync()
+ time=turn=yaw=tilt=0;zoom=1;prev=-1;section=1;el('slice').value=100;el('amount').textContent='100%';go=orbit=true;last=undefined;sync()
 }
 async function choose(j){
  const request=++serial
@@ -181,17 +181,49 @@ el('exact').onchange=()=>dirty=true
 el('run').onchange=e=>choose(+e.target.value)
 el('play').onclick=()=>{if(time>=msec&&!go){restart();return}go=!go;last=undefined;sync()}
 el('reset').onclick=restart
-el('home').onclick=()=>{turn=yaw=tilt=0;section=1;el('slice').value=100;el('amount').textContent='100%';dirty=true}
+el('home').onclick=()=>{turn=yaw=tilt=0;zoom=1;section=1;el('slice').value=100;el('amount').textContent='100%';dirty=true}
 el('orbit').onclick=()=>{orbit=!orbit;sync()}
 el('seek').oninput=e=>{time=msec*e.target.value/segments;go=false;sync()}
 el('slice').oninput=e=>{section=e.target.value/100;el('amount').textContent=e.target.value+'%';dirty=true}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,tilt]}
-cv.onpointermove=e=>{if(!drag)return;let k=4/cv.clientWidth;yaw=drag[2]+(e.clientX-drag[0])*k;tilt=drag[3]+(drag[1]-e.clientY)*k;dirty=true}
-cv.onlostpointercapture=()=>drag=null
+const pointers=new Map()
+let zoom=1, pinch
+function span(){
+ const [a,b]=pointers.values()
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
+function beginGesture(){
+ drag=null;pinch=null
+ if(pointers.size===2)pinch={span:Math.max(1,span()),zoom}
+ else if(pointers.size===1){
+  const [p]=pointers.values()
+  drag=[p.x,p.y,yaw,tilt]
+ }
+}
+cv.onpointerdown=e=>{
+ if(pointers.size>=2)return
+ cv.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ beginGesture()
+}
+cv.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(pinch)zoom=Math.max(1,Math.min(24,pinch.zoom*span()/pinch.span))
+ else if(drag){
+  const k=4/cv.clientWidth
+  yaw=drag[2]+(e.clientX-drag[0])*k
+  tilt=drag[3]+(drag[1]-e.clientY)*k
+ }
+ dirty=true
+}
+function endGesture(e){
+ if(pointers.delete(e.pointerId))beginGesture()
+}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endGesture
 function run(now){
  if(ready&&(last===undefined||now-last>=15||dirty)){
   const dt=last===undefined?0:Math.max(0,now-last);last=now
-  if(go){time=Math.min(msec,time+dt);if(orbit&&!drag)turn+=.000056*dt}
+  if(go){time=Math.min(msec,time+dt);if(orbit&&!pointers.size)turn+=.000056*dt}
   if(go||dirty)draw();dirty=false
  }
  requestAnimationFrame(run)

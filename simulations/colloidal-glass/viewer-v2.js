@@ -156,20 +156,38 @@ async function select(){
   maxZoom=mode==='field'?12:4;
   camera.zoom=Math.min(camera.zoom,maxZoom);
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
-  $('#tempLabel').hidden=mode!=='ka';panels[1].canvas.closest('article').hidden=mode==='field';
-  $('.panels').classList.toggle('single',mode==='field');
+  const full=mode==='field';
+  $('#tempLabel').hidden=mode!=='ka';
+  $('#fieldResults').hidden=true;
   try{
-    const base=await data('paired');
-    const group=mode==='ka'?(await data('ka'))[$('#temp').value]:mode==='field'?await data('field'):base.groups.bd;
+    let experiment,group,base;
+    if(full){
+      [experiment,group]=await Promise.all([data('field'),data('full-bd')]);
+    }else{
+      base=await data('paired');
+      experiment=base.groups.experiment;
+      group=mode==='ka'?(await data('ka'))[$('#temp').value]:base.groups.bd;
+    }
     if(id!==generation)return;
-    scenes=(mode==='field'?[group]:[base.groups.experiment,group]).map(g=>decode(g.scenes[origin]));
+    scenes=[experiment,group].map(g=>decode(g.scenes[origin]));
     half=mode==='field'?[14.5,14,2.2]:[5,5,1.5];
-    $('#modelName').textContent=mode==='ka'?'Binary Lennard–Jones · T = '+group.temperature:'Brownian dynamics';
+    $('#modelName').textContent=mode==='ka'?'Binary Lennard–Jones · T = '+group.temperature:full?'Brownian dynamics · full field':'Brownian dynamics';
     scenes.forEach((s,i)=>{
       const fast=s.labels.filter(Boolean).length,big=s.labels.filter(x=>x===1).length;
       panels[i].output.textContent=(i?'Start step '+s.time:'Start '+(18*s.time).toLocaleString()+' s')+' · '+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
     });
-    $('#status').textContent=mode==='ka'?'Matched MSD · experiment '+(base.target/(2.36**2)).toFixed(5)+' d² · simulation '+group.msd.toFixed(5)+' σAA²':mode==='bd'?'Matched MSD · experiment '+base.target.toFixed(4)+' μm² · simulation '+base.modelMSD.toFixed(4)+' μm²':'Full confocal field · pooled fast-particle threshold '+group.threshold.toFixed(3)+' μm';
+    if(full){
+      const {experiment:exp,simulation:sim}=group.summary;
+      $('#status').textContent='Matched MSD · experiment '+exp.msd.toFixed(4)+' μm² · simulation '+sim.msd.toFixed(4)+' μm²';
+      const cells=$('#fieldResults tbody').rows;
+      [exp,sim].forEach((result,i)=>{
+        const values=[result.windows,result.median,result.maximum,result.at86+' / '+result.windows];
+        values.forEach((value,j)=>cells[i].cells[j+1].textContent=value);
+      });
+      $('#fieldResults').hidden=false;
+    }else{
+      $('#status').textContent=mode==='ka'?'Matched MSD · experiment '+(base.target/(2.36**2)).toFixed(5)+' d² · simulation '+group.msd.toFixed(5)+' σAA²':'Matched MSD · experiment '+base.target.toFixed(4)+' μm² · simulation '+base.modelMSD.toFixed(4)+' μm²';
+    }
     time=0;running=true;last=performance.now();draw();
   }catch(e){if(id===generation)$('#status').textContent='Could not load trajectories. Reload to retry. '+e.message;}
 }
@@ -220,4 +238,5 @@ for(const {canvas} of panels){
 }
 window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
+if(new URLSearchParams(location.search).get('view')==='field')$('#view').value='field';
 select();requestAnimationFrame(tick);

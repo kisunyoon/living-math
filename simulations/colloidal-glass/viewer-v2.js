@@ -184,7 +184,7 @@ async function select(){
   const id=++generation, mode=$('#view').value;
   const aged=mode==='glass';
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
-  $('#fieldResults').hidden=true;$('#recordingWindow').hidden=true;
+  $('#fieldResults').hidden=true;
   try{
     const model=simulationModels[defaultModels[mode]];
     if (!model) throw Error('No simulation registered for '+mode);
@@ -201,11 +201,6 @@ async function select(){
     $('#degreesLink').href=folder+'/figure5d.csv';
     $('#analysisLink').href='https://github.com/kisunyoon/living-math/tree/main/'+folder;
     scenes=[experiment,simulation].map(({scene,half})=>({...decode(scene),half}));
-    const cadence=aged?120:18;
-    const first=scenes[0].time*cadence;
-    const end=first+(scenes[0].fraction.length-1)*cadence;
-    $('#recordingWindow').textContent=formatNumber(first)+'–'+formatNumber(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
-    $('#recordingWindow').hidden=false;
     $('#modelName').textContent=model.title;
     $('#modelRow').textContent=model.tableLabel;
     $('#modelNotes').textContent=model.notes;

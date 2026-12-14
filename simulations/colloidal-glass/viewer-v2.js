@@ -33,9 +33,9 @@ const sprites = colors.map(color => {
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(40,40,38,0,2*Math.PI); ctx.fill();
   return c;
 });
-async function data(name) {
+async function readAsset(name) {
   if (!cache.has(name)) cache.set(name,(async()=>{
-    const response=await fetch('simulations/colloidal-glass/'+name+'-v2.dat');
+    const response=await fetch('simulations/colloidal-glass/'+name);
     if (!response.ok) throw Error('HTTP '+response.status);
     const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).json();
@@ -151,19 +151,48 @@ function tick(now){
   }
   last=now;requestAnimationFrame(tick);
 }
+function formatNumber(n) {
+  return n.toLocaleString('en-US',{maximumFractionDigits:2});
+}
+function withClusterOverlay(track, clusters) {
+  if (track.time !== clusters.time || track.labels.length !== clusters.labels.length) {
+    throw Error('Incompatible cluster data');
+  }
+  return {...track, labels:clusters.labels, edges:clusters.edges};
+}
+async function loadExperiment(aged) {
+  if (aged) {
+    const asset=await readAsset('glass-exp-v2.dat');
+    return {scene:asset.scenes[1], half:asset.summary.half, stats:asset.stats};
+  }
+  const [field,weeks]=await Promise.all([readAsset('field-v2.dat'),readAsset('weeks-v2.dat')]);
+  return {scene:withClusterOverlay(field.scenes[2],weeks.scenes.field[2]), half:[14.5,14,2.2], stats:weeks.stats.field};
+}
+function setModelLink(selector, link) {
+  const anchor=$(selector);
+  anchor.hidden=!link;
+  if (link) {
+    anchor.href=link[0];
+    anchor.textContent=link[1];
+  } else {
+    anchor.removeAttribute('href');
+    anchor.textContent='';
+  }
+}
 const maxZoom=12;
 async function select(){
   const id=++generation, mode=$('#view').value;
   const aged=mode==='glass';
-  // Closest to the full-field median largest cluster among the three recorded scenes.
-  const origin=aged?1:2;
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
   $('#fieldResults').hidden=true;$('#recordingWindow').hidden=true;
   try{
-    const [experiment,molecular,weeks]=await Promise.all([data(aged?'glass-exp':'field'),data('ka'),data('weeks')]);
+    const model=simulationModels[defaultModels[mode]];
+    if (!model) throw Error('No simulation registered for '+mode);
+    const [experiment,simulation]=await Promise.all([
+      loadExperiment(aged), model.load({experimentId:mode,readAsset})
+    ]);
     if(id!==generation)return;
-    const group=molecular['0.451'];
-    const expStats=aged?experiment.stats:weeks.stats.field;
+    const expStats=experiment.stats;
     $('#fieldCutoff').textContent=expStats.threshold.toFixed(3);
     $('#experimentName').textContent=aged?'Confocal experiment · aged glass':'Confocal experiment · supercooled liquid';
     $('#sequenceNote').textContent=aged?'3,000 s at φ = 0.596 in 26 recorded time points':'1,008 s at φ = 0.562 in 57 recorded time points';
@@ -171,27 +200,25 @@ async function select(){
     $('#windowsLink').href=folder+'/windows.csv';
     $('#degreesLink').href=folder+'/figure5d.csv';
     $('#analysisLink').href='https://github.com/kisunyoon/living-math/tree/main/'+folder;
-    function scene(track,cluster,half){
-      if(track.time!==cluster.time || track.labels.length!==cluster.labels.length)throw Error('Incompatible cluster data');
-      return {...decode(track),labels:cluster.labels,edges:cluster.edges,half};
-    }
-    const expTrack=experiment.scenes[origin];
-    scenes=[scene(expTrack,aged?expTrack:weeks.scenes.field[origin],aged?experiment.summary.half:[14.5,14,2.2]),
-            scene(group.scenes[2],weeks.scenes['0.451'][2],[5,5,1.5])];
+    scenes=[experiment,simulation].map(({scene,half})=>({...decode(scene),half}));
     const cadence=aged?120:18;
     const first=scenes[0].time*cadence;
     const end=first+(scenes[0].fraction.length-1)*cadence;
-    const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
-    $('#recordingWindow').textContent='Experimental coordinates: '+fmt(first)+'–'+fmt(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
+    $('#recordingWindow').textContent='Experimental coordinates: '+formatNumber(first)+'–'+formatNumber(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
     $('#recordingWindow').hidden=false;
-    $('#modelName').textContent='Donati reference · binary Lennard–Jones';
+    $('#modelName').textContent=model.title;
+    $('#modelRow').textContent=model.tableLabel;
+    $('#modelNotes').textContent=model.notes;
+    $('#modelFieldNote').textContent=model.fieldNote || '';
+    setModelLink('#modelMeasurements',model.measurements);
+    setModelLink('#modelReference',model.reference);
     scenes.forEach((s,i)=>{
       const fast=s.labels.filter(Boolean).length,big=s.labels.filter(x=>x===1).length;
-      panels[i].output.textContent=(i?'T = 0.451 · Steps '+fmt(s.time)+'–'+fmt(s.time+group.lag)+' · ':'')+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
+      panels[i].output.textContent=(i && simulation.caption?simulation.caption+' · ':'')+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
     });
-    $('#status').textContent=aged?'The molecular panel shows the same supercooled reference used in the liquid view.':'The molecular observation interval is calibrated to the supercooled liquid’s displacement scale.';
+    $('#status').textContent=simulation.status || '';
     const cells=$('#fieldResults tbody').rows;
-    [expStats,weeks.stats['0.451']].forEach((result,i)=>{
+    [expStats,simulation.stats].forEach((result,i)=>{
       const values=[result.windows,result.median,result.maximum,result.at15+' / '+result.windows];
       values.forEach((value,j)=>cells[i].cells[j+1].textContent=value);
     });

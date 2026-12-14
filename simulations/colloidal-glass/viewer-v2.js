@@ -18,8 +18,9 @@ function initialCamera(){
   rotateView(camera,.15,-.24);
   return camera;
 }
+const camera = initialCamera();
 const panels = canvases.map(canvas => ({
-  canvas, camera: initialCamera(), output: canvas.nextElementSibling, layer: document.createElement('canvas')
+  canvas, output: canvas.nextElementSibling, layer: document.createElement('canvas')
 }));
 const cache = new Map();
 const colors = ['#728c9b','#ff9a48','#47dfcb','#e477a5','#e7bf62','#729ee6','#b992ea'];
@@ -108,10 +109,10 @@ function draw(){
     const {canvas:c,layer}=panels[i],dpr=Math.min(devicePixelRatio,2);
     const w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
     if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,clamp(time-32),panels[i].camera);
+    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,clamp(time-32),camera);
     if(mix>0&&mix<1){
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
-      renderLayer(layer,s,0,true,0,panels[i].camera);
+      renderLayer(layer,s,0,true,0,camera);
       const ctx=c.getContext('2d');ctx.globalAlpha=mix;ctx.drawImage(layer,0,0);ctx.globalAlpha=1;
     }
   });
@@ -123,7 +124,7 @@ function draw(){
 function tick(now){
   if(running&&scenes.length){
     const dt=last?(now-last)/1000:0;time=Math.min(40,time+dt);
-    if(orbit)for(const {camera} of panels)rotateView(camera,dt*.075,.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15)));
+    if(orbit)rotateView(camera,dt*.075,.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15)));
     if(time>=40)running=false;draw();
   }
   last=now;requestAnimationFrame(tick);
@@ -155,7 +156,7 @@ $('#slider').oninput=e=>{running=false;time=Number(e.target.value)/100;draw();};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};
 $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').setAttribute('aria-pressed',orbit);};
-for(const {canvas,camera} of panels){
+for(const {canvas} of panels){
   const points=new Map();
   let gesture=null;
   function distance(){

@@ -150,8 +150,11 @@ function tick(now){
   }
   last=now;requestAnimationFrame(tick);
 }
+let maxZoom=4;
 async function select(){
   const id=++generation, mode=$('#view').value, origin=Number($('#origin').value)-1;
+  maxZoom=mode==='field'?12:4;
+  camera.zoom=Math.min(camera.zoom,maxZoom);
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
   $('#tempLabel').hidden=mode!=='ka';panels[1].canvas.closest('article').hidden=mode==='field';
   $('.panels').classList.toggle('single',mode==='field');
@@ -201,7 +204,7 @@ for(const {canvas} of panels){
     const x=e.clientX,y=e.clientY;
     points.set(e.pointerId,{x,y});
     if(gesture.mode==='pinch'){
-      camera.zoom=Math.max(1,Math.min(4,gesture.zoom*distance()/gesture.span));
+      camera.zoom=Math.max(1,Math.min(maxZoom,gesture.zoom*distance()/gesture.span));
       draw();return;
     }
     const dx=x-prev.x,dy=y-prev.y;

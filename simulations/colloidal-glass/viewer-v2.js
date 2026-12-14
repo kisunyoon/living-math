@@ -50,7 +50,9 @@ function decode(s) {
   for(let i=0;i<s.xyz.length;i++) s.xyz[i]=v.getInt16(i*2,true)+(i>=stride?s.xyz[i-stride]:0);
   return s;
 }
-let scenes=[], time=0, running=false, last=0, generation=0, orbit=false;
+let scenes=[], time=0, running=false, last=0, generation=0, orbit=true;
+let orbitPhase=0;
+const activePointers=new Set();
 let half=[5,5,1.5];
 const clamp=v=>Math.max(0,Math.min(1,v));
 function renderLayer(canvas,s,f,map,arrows,{orientation:m,zoom}) {
@@ -122,10 +124,21 @@ function draw(){
   for(const button of document.querySelectorAll('[data-at]'))button.setAttribute('aria-pressed',Number(button.dataset.at)===(time<26?0:time<32?28:34));
 }
 function tick(now){
-  if(running&&scenes.length){
-    const dt=last?(now-last)/1000:0;time=Math.min(40,time+dt);
-    if(orbit)rotateView(camera,dt*.075,.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15)));
-    if(time>=40)running=false;draw();
+  const dt=last?Math.max(0,(now-last)/1000):0;
+  const autoRotate=orbit && activePointers.size===0;
+  if(scenes.length && (running || autoRotate)){
+    if(running){
+      time=Math.min(40,time+dt);
+      if(time===40)running=false;
+    }
+    if(autoRotate){
+      const step=Math.min(dt,.1);
+      const previousTilt=.28*Math.sin(orbitPhase);
+      orbitPhase=(orbitPhase+step*2*Math.PI/64)%(2*Math.PI);
+      rotateView(camera,0,-previousTilt);
+      rotateView(camera,step*2*Math.PI/100,.28*Math.sin(orbitPhase));
+    }
+    draw();
   }
   last=now;requestAnimationFrame(tick);
 }
@@ -167,6 +180,7 @@ for(const {canvas} of panels){
     if(e.button!==0 || points.size>=2)return;
     const x=e.clientX,y=e.clientY;
     points.set(e.pointerId,{x,y});
+    activePointers.add(e.pointerId);
     canvas.setPointerCapture(e.pointerId);
     if(points.size===2){
       gesture={mode:'pinch',span:Math.max(1,distance()),zoom:camera.zoom};
@@ -189,6 +203,7 @@ for(const {canvas} of panels){
   };
   function endGesture(e){
     if(!points.delete(e.pointerId))return;
+    activePointers.delete(e.pointerId);
     gesture=points.size?{mode:'rotate'}:null;
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endGesture;

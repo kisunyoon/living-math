@@ -120,7 +120,7 @@ function draw(){
   });
   $('#slider').value=Math.round(time*100);
   $('#clock').textContent=time.toFixed(1)+' / 40 s';
-  $('#play').textContent=running?'Pause':'Play';
+  $('#play').textContent=running?'Pause':time===40?'Restart':'Play';
   for(const button of document.querySelectorAll('[data-at]'))button.setAttribute('aria-pressed',Number(button.dataset.at)===(time<26?0:time<32?28:34));
 }
 function tick(now){
@@ -164,7 +164,6 @@ async function select(){
 }
 for(const id of ['view','origin','temp'])$('#'+id).onchange=select;
 $('#play').onclick=()=>{if(!scenes.length)return;if(time===40)time=0;running=!running;last=performance.now();draw();};
-$('#restart').onclick=()=>{time=0;running=true;last=performance.now();draw();};
 $('#slider').oninput=e=>{running=false;time=Number(e.target.value)/100;draw();};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};

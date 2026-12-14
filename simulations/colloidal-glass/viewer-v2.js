@@ -204,7 +204,7 @@ async function select(){
     const cadence=aged?120:18;
     const first=scenes[0].time*cadence;
     const end=first+(scenes[0].fraction.length-1)*cadence;
-    $('#recordingWindow').textContent='Experimental coordinates: '+formatNumber(first)+'–'+formatNumber(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
+    $('#recordingWindow').textContent=formatNumber(first)+'–'+formatNumber(end)+' s ('+(aged?'3,000 s':'≈1,000 s')+')';
     $('#recordingWindow').hidden=false;
     $('#modelName').textContent=model.title;
     $('#modelRow').textContent=model.tableLabel;

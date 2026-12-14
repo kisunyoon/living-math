@@ -7,9 +7,9 @@
 #include <string>
 using Vec=std::array<double,3>;
 int main(int argc,char** argv){
- if(argc!=3)return 1;
+ if(argc!=3 && argc!=4)return 1;
  const double contact=std::stod(argv[2]);
- const int seed=std::stoi(argv[1]), n=13190, nx=30, ny=30, nz=11;
+ const int seed=std::stoi(argv[1]), n=(argc==4?std::stoi(argv[3]):13190), nx=30, ny=30, nz=11;
  const Vec L={32,32,12};
  const double dt=0.0001,noise=std::sqrt(2*dt);
  std::mt19937 rng(seed); std::normal_distribution<double> gaussian; std::uniform_real_distribution<double> uniform(0,1);

@@ -153,42 +153,61 @@ function tick(now){
 let maxZoom=4;
 async function select(){
   const id=++generation, mode=$('#view').value, origin=Number($('#origin').value)-1;
-  maxZoom=mode==='field'?12:4;
+  const aged=mode==='glass';
+  const full=aged || mode==='field';
+  maxZoom=full?12:4;
   camera.zoom=Math.min(camera.zoom,maxZoom);
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
-  const full=mode==='field';
   $('#tempLabel').hidden=mode!=='ka';
   $('#fieldResults').hidden=true;
   try{
-    let experiment,group,base;
-    if(full){
-      [experiment,group]=await Promise.all([data('field'),data('full-bd')]);
+    let experiment,group,base,weeks;
+    if(aged){
+      [experiment,group]=await Promise.all([data('glass-exp'),data('glass-bd')]);
     }else{
-      base=await data('paired');
-      experiment=base.groups.experiment;
-      group=mode==='ka'?(await data('ka'))[$('#temp').value]:base.groups.bd;
+      weeks=await data('weeks');
+      if(full){
+        [experiment,group]=await Promise.all([data('field'),data('full-bd')]);
+      }else{
+        base=await data('paired');
+        experiment=base.groups.experiment;
+        group=mode==='ka'?(await data('ka'))[$('#temp').value]:base.groups.bd;
+      }
     }
-    const weeks=await data('weeks');
     if(id!==generation)return;
-    $('#fieldCutoff').textContent=weeks.stats.field.threshold.toFixed(3);
+    $('#fieldCutoff').textContent=(aged?experiment.stats.threshold:weeks.stats.field.threshold).toFixed(3);
+    $('#liquidNote').hidden=aged;
+    $('#glassNote').hidden=!aged;
+    $('#conditionNotes').hidden=aged;
+    $('#experimentName').textContent=aged?'Confocal experiment · aged glass':'Confocal experiment · supercooled liquid';
+    $('#sequenceNote').textContent=aged?'3,000 s at φ = 0.596 in 26 recorded time points':'1,008 s at φ = 0.562 in 57 recorded time points';
+    const folder='simulations/colloidal-glass/'+(aged?'aged-glass':'weeks');
+    $('#windowsLink').href=folder+'/windows.csv';
+    $('#degreesLink').href=folder+'/figure5d.csv';
+    $('#analysisLink').href='https://github.com/kisunyoon/living-math/tree/main/'+folder;
+
     const keys=[full?'field':'experiment',full?'full_bd':mode==='ka'?$('#temp').value:'bd'];
     scenes=[experiment,group].map((g,i)=>{
       const track=decode(g.scenes[origin]);
+      if(aged)return track;
       const cluster=weeks.scenes[keys[i]][origin];
       if(track.time!==cluster.time || track.labels.length!==cluster.labels.length)throw Error('Incompatible cluster data');
       return {...track,labels:cluster.labels,edges:cluster.edges};
     });
-    half=mode==='field'?[14.5,14,2.2]:[5,5,1.5];
+    half=aged?group.summary.half:full?[14.5,14,2.2]:[5,5,1.5];
     $('#modelName').textContent=mode==='ka'?'Binary Lennard–Jones · T = '+group.temperature:full?'Brownian dynamics · full field':'Brownian dynamics';
     scenes.forEach((s,i)=>{
       const fast=s.labels.filter(Boolean).length,big=s.labels.filter(x=>x===1).length;
-      panels[i].output.textContent=(i?'Start step '+s.time:'Start '+(18*s.time).toLocaleString()+' s')+' · '+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
+      panels[i].output.textContent=(i?'Start step '+s.time:'Start '+((aged?120:18)*s.time).toLocaleString()+' s')+' · '+s.labels.length.toLocaleString()+' particles · '+fast+' fast · largest cluster '+big+' · '+s.fraction.length+' time points';
     });
     if(full){
       const {experiment:exp,simulation:sim}=group.summary;
       $('#status').textContent='Matched MSD · experiment '+exp.msd.toFixed(4)+' μm² · simulation '+sim.msd.toFixed(4)+' μm²';
       const cells=$('#fieldResults tbody').rows;
-      keys.map(k=>weeks.stats[k]).forEach((result,i)=>{
+      $('#nParticles').textContent=group.summary.particles.toLocaleString();
+      $('#nWindows').textContent=aged?exp.windows:weeks.stats.field.windows;
+      const stats=aged?[experiment.stats,group.stats]:keys.map(k=>weeks.stats[k]);
+      stats.forEach((result,i)=>{
         const values=[result.windows,result.median,result.maximum,result.at15+' / '+result.windows];
         values.forEach((value,j)=>cells[i].cells[j+1].textContent=value);
       });
@@ -246,5 +265,6 @@ for(const {canvas} of panels){
 }
 window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
-if(new URLSearchParams(location.search).get('view')==='field')$('#view').value='field';
+const initialView=new URLSearchParams(location.search).get('view');
+if(['field','glass'].includes(initialView))$('#view').value=initialView;
 select();requestAnimationFrame(tick);

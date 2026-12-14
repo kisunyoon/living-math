@@ -59,7 +59,7 @@ for key in ['field','experiment','bd']:
         rows.append([key,s,t,len(x),len(mobile),sizes.max(initial=0),sizes.dot(sizes)/max(1,len(mobile)),msd(d)])
         hist.extend([key,s,t,int(n)] for n in sizes)
         if idx not in ([0,12,23] if key=='bd' else [0,14,28]):continue
-        steps=np.unique(np.linspace(0,lag,min(lag+1,15)).round().astype(int))
+        steps=np.arange(lag+1)
         track=[]
         _,a=frame(key,s,t)
         for k in steps:
@@ -68,10 +68,14 @@ for key in ['field','experiment','bd']:
             p=np.full(x.shape,-30.)
             p[i]=x[i]+(b[j]-a[np.searchsorted(aid,ids[i])])
             track.append(p)
-        packed=base64.b64encode(np.rint(np.array(track)*1000).astype('<i2').tobytes()).decode()
+        coords=np.rint(np.array(track)*1000).astype('<i2')
+        coords[1:]=np.diff(coords,axis=0)
+        packed=base64.b64encode(coords.tobytes()).decode()
         group['scenes'].append(dict(time=t,track=packed,fraction=(steps/lag).tolist(),labels=labels.tolist(),edges=mobile[edges].tolist()))
     print(key,threshold,np.mean([r[-2] for r in rows if r[0]==key]))
 for filename,head,vals in [('windows.csv','source seed start tracked fast largest weighted_size MSD_um2',rows),('clusters.csv','source seed start size',hist)]:
     with open(filename,'w') as f:
         w=csv.writer(f);w.writerow(head.split());w.writerows(vals)
-Path('scene.dat').write_bytes(gzip.compress(json.dumps(out,separators=(',',':')).encode(),mtime=0));print(best,target)
+field=out['groups'].pop('field')
+for name,obj in [('paired-v2.dat',out),('field-v2.dat',field)]:
+    Path(name).write_bytes(gzip.compress(json.dumps(obj,separators=(',',':')).encode(),mtime=0))

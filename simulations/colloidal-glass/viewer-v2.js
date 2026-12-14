@@ -45,7 +45,6 @@ function renderLayer(canvas,s,f,map,arrows,{yaw,pitch,zoom}) {
     return [w/2+a*scale,h/2-(y*cp+b*sp)*scale,b*cp-y*sp];
   }
   const corners=Array.from({length:8},(_,i)=>project(...half.map((v,j)=>v*(i&(1<<j)?1:-1))));
-  canvas.projectedCorners=corners;
   function line(a,b){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
   ctx.strokeStyle='#385262';ctx.lineWidth=Math.max(1,scale*.025);ctx.beginPath();
   corners.forEach((p,i)=>{for(const bit of [1,2,4])if(!(i&bit))line(p,corners[i|bit]);});ctx.stroke();
@@ -139,22 +138,6 @@ $('#slider').oninput=e=>{running=false;time=Number(e.target.value)/100;draw();};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};
 $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').setAttribute('aria-pressed',orbit);};
-// Test the projected faces in screen space, allowing a small touch margin.
-function nearCube(canvas,x,y){
-  const corners=canvas.projectedCorners;
-  if(!corners)return false;
-  const rect=canvas.getBoundingClientRect(), ratio=canvas.width/rect.width;
-  x=(x-rect.left)*ratio;y=(y-rect.top)*ratio;
-  const ctx=canvas.getContext('2d');
-  ctx.save();ctx.lineWidth=24*ratio;ctx.lineJoin='round';
-  const hit=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]].some(face=>{
-    const path=new Path2D();
-    face.forEach((i,k)=>{const [a,b]=corners[i];if(k)path.lineTo(a,b);else path.moveTo(a,b);});
-    path.closePath();
-    return ctx.isPointInPath(path,x,y)||ctx.isPointInStroke(path,x,y);
-  });
-  ctx.restore();return hit;
-}
 for(const {canvas,camera} of panels){
   const points=new Map();
   let gesture=null;
@@ -170,8 +153,7 @@ for(const {canvas,camera} of panels){
     if(points.size===2){
       gesture={mode:'pinch',span:Math.max(1,distance()),zoom:camera.zoom};
     }else{
-      const background=e.pointerType==='touch' && !nearCube(canvas,x,y);
-      gesture={mode:background?'pending':'rotate',x,y,stamp:e.timeStamp};
+      gesture={mode:'rotate'};
     }
   };
   canvas.onpointermove=e=>{
@@ -181,20 +163,10 @@ for(const {canvas,camera} of panels){
     points.set(e.pointerId,{x,y});
     if(gesture.mode==='hold')return;
     if(gesture.mode==='pinch'){
-      camera.zoom=Math.max(.4,Math.min(4,gesture.zoom*distance()/gesture.span));
+      camera.zoom=Math.max(1,Math.min(4,gesture.zoom*distance()/gesture.span));
       draw();return;
     }
-    let dx=x-prev.x,dy=y-prev.y;
-    if(gesture.mode==='pending'){
-      dx=x-gesture.x;dy=y-gesture.y;
-      const elapsed=Math.max(1,e.timeStamp-gesture.stamp);
-      if(Math.abs(dy)>=18 && Math.abs(dy)>1.4*Math.abs(dx) && Math.abs(dy)/elapsed>=.35){
-        gesture.mode='scroll';
-      }else if(Math.hypot(dx,dy)>=5 && (elapsed>=100 || Math.abs(dx)>=18 || Math.hypot(dx,dy)>=36)){
-        gesture.mode='rotate';
-      }else{return;}
-    }
-    if(gesture.mode==='scroll'){window.scrollBy(0,-dy);return;}
+    const dx=x-prev.x,dy=y-prev.y;
     camera.yaw+=dx*.009;
     camera.pitch=Math.max(-1.5,Math.min(1.5,camera.pitch+dy*.009));
     draw();

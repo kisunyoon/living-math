@@ -1,6 +1,6 @@
 # Gallery simulation models
 
-Edit [model-registry.js](model-registry.js) to choose the default model independently for each experiment. The public Compare menu selects the experimental state. Both defaults currently use `donati`. To display the earlier Brownian calculation for the glass alone, change `defaultModels.glass` to `'brownian-glass'`. Use `field` for the supercooled liquid. The existing Brownian glass entry is a working example of a single-file model.
+Edit [model-registry.js](model-registry.js) to choose the default model independently for each experiment. The public Compare menu selects the experimental state. Both defaults currently use `quasi-hard-spheres`, which reads a separate trajectory for each state. Select `donati` to restore the molecular reference. To display the earlier Brownian calculation for the glass alone, change `defaultModels.glass` to `'brownian-glass'`. Use `field` for the supercooled liquid. The existing Brownian glass entry is a working example of a single-file model.
 
 ## Add a model
 

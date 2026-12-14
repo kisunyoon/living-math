@@ -3,11 +3,32 @@
 // See MODEL-GUIDE.md for the trajectory format and registration steps.
 // Each experimental state selects its own default simulation here.
 const defaultModels = {
-  field: 'donati',
-  glass: 'donati'
+  field: 'quasi-hard-spheres',
+  glass: 'quasi-hard-spheres'
 };
 
 const simulationModels = {
+  'quasi-hard-spheres': {
+    title: 'Quasi-hard spheres · Brownian dynamics',
+    tableLabel: 'Quasi-hard spheres',
+    measurements: ['simulations/colloidal-glass/quasi-hard-spheres/windows.csv', 'Simulated window measurements'],
+    reference: ['https://github.com/kisunyoon/living-math/tree/main/simulations/colloidal-glass/quasi-hard-spheres', 'Simulation code and diagnostics'],
+    fieldNote: 'Model trajectories use the measured observation dimensions and experimental sampling cadence. The 36 simulated windows span three independent preparations and three waiting-time groups.',
+    notes: 'Diameters vary by 5% around 2.36 μm. The periodic system uses steep repulsion, size-dependent Brownian diffusion and no solvent-mediated coupling. Both states share one clock fitted to liquid MSD at four lags. Glass mobility and all cluster statistics are predictions. The preparation produces disordered configurations; equivalence to an equilibrated liquid or a long-aged experimental glass requires further validation.',
+    async load({experimentId, readAsset}) {
+      const run = await readAsset('quasi-hard-spheres/'+experimentId+'.dat');
+      const {summary, scene} = run;
+      const duration = summary.frameSeconds*(summary.samples-1);
+      const msd = summary.byAge.reduce((sum,age)=>sum+age.msd_um2,0)/summary.byAge.length;
+      return {
+        scene,
+        half: summary.half,
+        stats: summary.stats,
+        caption: 'φ = '+summary.phi+' · '+formatNumber(duration)+' s · seed '+summary.selected.seed,
+        status: 'Mean endpoint MSD at '+formatNumber(duration)+' s · experiment '+summary.expMsd.toFixed(4)+' μm² · simulation '+msd.toFixed(4)+' μm² ('+(msd/summary.expMsd).toFixed(2)+'× experiment)'
+      };
+    }
+  },
   donati: {
     title: 'Donati reference · binary Lennard–Jones',
     tableLabel: 'Lennard–Jones',

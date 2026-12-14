@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const canvases = [...document.querySelectorAll('article canvas')];
 const panels = canvases.map(canvas => ({
-  canvas, output: canvas.nextElementSibling, layer: document.createElement('canvas')
+  canvas, camera: {yaw:.15, pitch:-.24}, output: canvas.nextElementSibling, layer: document.createElement('canvas')
 }));
 const cache = new Map();
 const colors = ['#728c9b','#ff9a48','#47dfcb','#e477a5','#e7bf62','#729ee6','#b992ea'];
@@ -32,10 +32,10 @@ function decode(s) {
   for(let i=0;i<s.xyz.length;i++) s.xyz[i]=v.getInt16(i*2,true)+(i>=stride?s.xyz[i-stride]:0);
   return s;
 }
-let scenes=[], time=0, running=false, last=0, generation=0, yaw=.15, pitch=-.24, orbit=false;
+let scenes=[], time=0, running=false, last=0, generation=0, orbit=false;
 let half=[5,5,1.5];
 const clamp=v=>Math.max(0,Math.min(1,v));
-function renderLayer(canvas,s,f,map,arrows) {
+function renderLayer(canvas,s,f,map,arrows,{yaw,pitch}) {
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   ctx.fillStyle='#0a1923';ctx.fillRect(0,0,w,h);
   const scale=Math.min(w,h)*.46/Math.hypot(...half);
@@ -91,10 +91,10 @@ function draw(){
     const {canvas:c,layer}=panels[i],dpr=Math.min(devicePixelRatio,2);
     const w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
     if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,clamp(time-32));
+    renderLayer(c,s,mix===1?0:clamp(time/24),mix===1,clamp(time-32),panels[i].camera);
     if(mix>0&&mix<1){
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
-      renderLayer(layer,s,0,true,0);
+      renderLayer(layer,s,0,true,0,panels[i].camera);
       const ctx=c.getContext('2d');ctx.globalAlpha=mix;ctx.drawImage(layer,0,0);ctx.globalAlpha=1;
     }
   });
@@ -106,7 +106,7 @@ function draw(){
 function tick(now){
   if(running&&scenes.length){
     const dt=last?(now-last)/1000:0;time=Math.min(40,time+dt);
-    if(orbit){yaw+=dt*.075;pitch+=.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15));}
+    if(orbit)for(const {camera} of panels){camera.yaw+=dt*.075;camera.pitch+=.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15));}
     if(time>=40)running=false;draw();
   }
   last=now;requestAnimationFrame(tick);
@@ -138,11 +138,22 @@ $('#slider').oninput=e=>{running=false;time=Number(e.target.value)/100;draw();};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};
 $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').setAttribute('aria-pressed',orbit);};
-for(const c of canvases){
+for(const {canvas, camera} of panels){
   let drag=null;
-  c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);};
-  c.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.009;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];draw();};
-  c.onlostpointercapture=()=>drag=null;
+  canvas.onpointerdown=e=>{
+    if(drag || !e.isPrimary || e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove=e=>{
+    if(!drag || e.pointerId!==drag.id)return;
+    camera.yaw+=(e.clientX-drag.x)*.009;
+    camera.pitch=Math.max(-1.5,Math.min(1.5,camera.pitch+(e.clientY-drag.y)*.009));
+    drag.x=e.clientX;drag.y=e.clientY;
+    draw();
+  };
+  function endDrag(e){if(drag && e.pointerId===drag.id)drag=null;}
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endDrag;
 }
 window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{last=performance.now();});

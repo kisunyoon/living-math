@@ -134,7 +134,7 @@ function draw(){
   slider.value=elapsed;
   slider.setAttribute('aria-valuetext',formatNumber(elapsed)+' seconds');
   $('#clock').textContent=formatNumber(elapsed)+' / '+formatNumber(Number(slider.max))+' s';
-  $('#play').textContent=running?'Pause':time===40?'Restart':'Play';
+  $('#play').textContent=running?'Pause':'Play';
   for(const button of document.querySelectorAll('[data-at]'))button.setAttribute('aria-pressed',Number(button.dataset.at)===(time<27?0:time<32?29:34));
 }
 function tick(now){
@@ -142,8 +142,7 @@ function tick(now){
   const autoRotate=orbit && activePointers.size===0;
   if(scenes.length && (running || autoRotate)){
     if(running && scrubPointer===null){
-      time=Math.min(40,time+dt);
-      if(time===40)running=false;
+      time=(time+dt)%40;
     }
     if(autoRotate){
       const step=Math.min(dt,.1);
@@ -230,7 +229,7 @@ async function select(){
   }catch(e){if(id===generation)$('#status').textContent='Could not load trajectories. Reload to retry. '+e.message;}
 }
 $('#view').onchange=select;
-$('#play').onclick=()=>{if(!scenes.length)return;if(time===40)time=0;running=!running;last=performance.now();draw();};
+$('#play').onclick=()=>{if(!scenes.length)return;running=!running;last=performance.now();draw();};
 const sequenceSlider=$('#slider');
 sequenceSlider.onpointerdown=e=>{
   if(!e.isPrimary || e.button!==0)return;

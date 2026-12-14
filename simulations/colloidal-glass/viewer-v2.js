@@ -50,6 +50,7 @@ function decode(s) {
   for(let i=0;i<s.xyz.length;i++) s.xyz[i]=v.getInt16(i*2,true)+(i>=stride?s.xyz[i-stride]:0);
   return s;
 }
+let scrubPointer=null;
 let scenes=[], time=0, running=false, last=0, generation=0, orbit=true;
 let orbitPhase=0;
 const activePointers=new Set();
@@ -140,7 +141,7 @@ function tick(now){
   const dt=last?Math.max(0,(now-last)/1000):0;
   const autoRotate=orbit && activePointers.size===0;
   if(scenes.length && (running || autoRotate)){
-    if(running){
+    if(running && scrubPointer===null){
       time=Math.min(40,time+dt);
       if(time===40)running=false;
     }
@@ -183,10 +184,11 @@ function setModelLink(selector, link) {
     anchor.textContent='';
   }
 }
-const maxZoom=12;
+const maxZoom=24;
 async function select(){
   const id=++generation, mode=$('#view').value;
   const aged=mode==='glass';
+  scrubPointer=null;
   $('#slider').max=aged?3000:1000;
   time=0;
   running=false;scenes=[];$('#status').textContent='Loading particle trajectories…';
@@ -229,7 +231,24 @@ async function select(){
 }
 $('#view').onchange=select;
 $('#play').onclick=()=>{if(!scenes.length)return;if(time===40)time=0;running=!running;last=performance.now();draw();};
-$('#slider').oninput=e=>{if(!scenes.length)return;running=false;time=motionPlaybackSeconds*Number(e.target.value)/Number(e.target.max);draw();};
+const sequenceSlider=$('#slider');
+sequenceSlider.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return;
+  scrubPointer=e.pointerId;
+  sequenceSlider.setPointerCapture(e.pointerId);
+};
+function endScrub(e){
+  if(scrubPointer!==e.pointerId)return;
+  scrubPointer=null;
+  last=performance.now();
+}
+sequenceSlider.onpointerup=sequenceSlider.onpointercancel=sequenceSlider.onlostpointercapture=endScrub;
+sequenceSlider.oninput=()=>{
+  if(!scenes.length)return;
+  time=motionPlaybackSeconds*Number(sequenceSlider.value)/Number(sequenceSlider.max);
+  last=performance.now();
+  draw();
+};
 for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>{time=Number(button.dataset.at);running=true;last=performance.now();draw();};
 $('#slice').oninput=e=>{$('#pct').textContent=e.target.value+'%';draw();};
 $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').setAttribute('aria-pressed',orbit);};

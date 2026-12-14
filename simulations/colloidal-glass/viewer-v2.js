@@ -1,8 +1,25 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const canvases = [...document.querySelectorAll('article canvas')];
+// Rows map world coordinates into the screen's right, up and depth axes.
+function rotateView(camera,yaw,pitch){
+  const m=camera.orientation;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  for(let i=0;i<3;i++){
+    const right=m[i],up=m[i+3],depth=m[i+6];
+    const nextDepth=depth*cy-right*sy;
+    m[i]=right*cy+depth*sy;
+    m[i+3]=up*cp+nextDepth*sp;
+    m[i+6]=nextDepth*cp-up*sp;
+  }
+}
+function initialCamera(){
+  const camera={orientation:[1,0,0,0,1,0,0,0,1],zoom:1};
+  rotateView(camera,.15,-.24);
+  return camera;
+}
 const panels = canvases.map(canvas => ({
-  canvas, camera: {yaw:.15, pitch:-.24,zoom:1}, output: canvas.nextElementSibling, layer: document.createElement('canvas')
+  canvas, camera: initialCamera(), output: canvas.nextElementSibling, layer: document.createElement('canvas')
 }));
 const cache = new Map();
 const colors = ['#728c9b','#ff9a48','#47dfcb','#e477a5','#e7bf62','#729ee6','#b992ea'];
@@ -35,14 +52,14 @@ function decode(s) {
 let scenes=[], time=0, running=false, last=0, generation=0, orbit=false;
 let half=[5,5,1.5];
 const clamp=v=>Math.max(0,Math.min(1,v));
-function renderLayer(canvas,s,f,map,arrows,{yaw,pitch,zoom}) {
+function renderLayer(canvas,s,f,map,arrows,{orientation:m,zoom}) {
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   ctx.fillStyle='#0a1923';ctx.fillRect(0,0,w,h);
   const scale=Math.min(w,h)*.46*zoom/Math.hypot(...half);
-  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   function project(x,y,z){
-    const a=x*cy+z*sy,b=z*cy-x*sy;
-    return [w/2+a*scale,h/2-(y*cp+b*sp)*scale,b*cp-y*sp];
+    const right=m[0]*x+m[1]*y+m[2]*z;
+    const up=m[3]*x+m[4]*y+m[5]*z;
+    return [w/2+right*scale,h/2-up*scale,m[6]*x+m[7]*y+m[8]*z];
   }
   const corners=Array.from({length:8},(_,i)=>project(...half.map((v,j)=>v*(i&(1<<j)?1:-1))));
   function line(a,b){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
@@ -106,7 +123,7 @@ function draw(){
 function tick(now){
   if(running&&scenes.length){
     const dt=last?(now-last)/1000:0;time=Math.min(40,time+dt);
-    if(orbit)for(const {camera} of panels){camera.yaw+=dt*.075;camera.pitch+=.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15));}
+    if(orbit)for(const {camera} of panels)rotateView(camera,dt*.075,.08*(Math.sin(time*.15)-Math.sin((time-dt)*.15)));
     if(time>=40)running=false;draw();
   }
   last=now;requestAnimationFrame(tick);
@@ -161,19 +178,17 @@ for(const {canvas,camera} of panels){
     if(!prev)return;
     const x=e.clientX,y=e.clientY;
     points.set(e.pointerId,{x,y});
-    if(gesture.mode==='hold')return;
     if(gesture.mode==='pinch'){
       camera.zoom=Math.max(1,Math.min(4,gesture.zoom*distance()/gesture.span));
       draw();return;
     }
     const dx=x-prev.x,dy=y-prev.y;
-    camera.yaw+=dx*.009;
-    camera.pitch=Math.max(-1.5,Math.min(1.5,camera.pitch+dy*.009));
+    rotateView(camera,dx*.009,dy*.009);
     draw();
   };
   function endGesture(e){
     if(!points.delete(e.pointerId))return;
-    gesture=points.size?{mode:'hold'}:null;
+    gesture=points.size?{mode:'rotate'}:null;
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endGesture;
 }

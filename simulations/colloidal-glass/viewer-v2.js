@@ -263,7 +263,7 @@ function enableTrackpadZoom(canvas, getZoom, setZoom, hasTouchPoints) {
   }, {passive:false});
   canvas.addEventListener('gesturestart', event => {
     event.preventDefault();
-    startZoom = getZoom();
+    startZoom = hasTouchPoints() ? null : getZoom();
   }, {passive:false});
   canvas.addEventListener('gesturechange', event => {
     event.preventDefault();
@@ -275,44 +275,56 @@ function enableTrackpadZoom(canvas, getZoom, setZoom, hasTouchPoints) {
   }, {passive:false});
 }
 for(const {canvas} of panels){
-  const points=new Map();
-  enableTrackpadZoom(canvas, () => camera.zoom, value => { camera.zoom=value; draw() }, () => points.size >= 2);
-  let gesture=null;
-  function distance(){
-    const [a,b]=points.values();
-    return Math.hypot(a.x-b.x,a.y-b.y);
+  let drag=null, pinch=null, mouseId=null;
+  const touchOnly=()=>matchMedia('(hover: none) and (pointer: coarse)').matches;
+  enableTrackpadZoom(canvas, () => camera.zoom, value => { camera.zoom=value; draw() },
+    () => touchOnly() || activePointers.size>0);
+
+  function rotateTo(x,y){
+    rotateView(camera,(x-drag.x)*.009,(y-drag.y)*.009);
+    drag={x,y};
+    draw();
+  }
+  function updateTouch(e){
+    e.preventDefault();
+    const touches=e.targetTouches;
+    if(touches.length)activePointers.add(canvas);
+    else activePointers.delete(canvas);
+    if(touches.length===1){
+      const {clientX:x,clientY:y}=touches[0];
+      if(e.type==='touchmove' && drag)rotateTo(x,y);
+      else drag={x,y};
+      pinch=null;
+    }else if(touches.length===2){
+      drag=null;
+      const [a,b]=touches;
+      const span=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      if(e.type==='touchmove' && pinch){
+        camera.zoom=Math.max(1,Math.min(maxZoom,pinch.zoom*span/pinch.span));
+        draw();
+      }else pinch={zoom:camera.zoom,span:Math.max(1,span)};
+    }else{
+      drag=null;pinch=null;
+    }
+  }
+  for(const event of ['touchstart','touchmove','touchend','touchcancel']){
+    canvas.addEventListener(event,updateTouch,{passive:false});
   }
   canvas.onpointerdown=e=>{
-    if(e.button!==0 || points.size>=2)return;
-    const x=e.clientX,y=e.clientY;
-    points.set(e.pointerId,{x,y});
-    activePointers.add(e.pointerId);
-    canvas.setPointerCapture(e.pointerId);
-    if(points.size===2){
-      gesture={mode:'pinch',span:Math.max(1,distance()),zoom:camera.zoom};
-    }else{
-      gesture={mode:'rotate'};
-    }
+    if(e.pointerType==='touch' || e.button!==0 || mouseId!==null)return;
+    mouseId=e.pointerId;
+    drag={x:e.clientX,y:e.clientY};
+    activePointers.add(mouseId);
+    canvas.setPointerCapture(mouseId);
   };
   canvas.onpointermove=e=>{
-    const prev=points.get(e.pointerId);
-    if(!prev)return;
-    const x=e.clientX,y=e.clientY;
-    points.set(e.pointerId,{x,y});
-    if(gesture.mode==='pinch'){
-      camera.zoom=Math.max(1,Math.min(maxZoom,gesture.zoom*distance()/gesture.span));
-      draw();return;
-    }
-    const dx=x-prev.x,dy=y-prev.y;
-    rotateView(camera,dx*.009,dy*.009);
-    draw();
+    if(e.pointerId===mouseId && drag)rotateTo(e.clientX,e.clientY);
   };
-  function endGesture(e){
-    if(!points.delete(e.pointerId))return;
-    activePointers.delete(e.pointerId);
-    gesture=points.size?{mode:'rotate'}:null;
-  }
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endGesture;
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(e.pointerId!==mouseId)return;
+    activePointers.delete(mouseId);
+    mouseId=null;drag=null;
+  };
 }
 window.addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
